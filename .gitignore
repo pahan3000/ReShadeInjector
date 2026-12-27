@@ -1,0 +1,9 @@
+# build output
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+# packaged extension: attach it to a GitHub release instead of committing it
+*.pext

@@ -1,0 +1,276 @@
+Version 1.2.7 - DLSS 5 through renodx-dlss5
+
+CHANGE: DLSS 5 now uses the RenoDX renodx-dlss5.addon64 Neural Rendering add-on. The DLSS5 ReShade AIO method of 1.2.6 is removed.
+- The add-on is closed source and shared in the RenoDX Discord (#DLSS5), so it is not downloaded: Downloads > DLSS 5 > From file / From folder /
+  From archive imports renodx-dlss5.addon64 (versioned names such as renodx-dlss5-4.7.addon64 are fine; the newest one in a folder / archive wins).
+  nvngx_dlssnr.dll that sits next to it is copied into the runtime folder at the same time. It is stored once and copied next to each game's exe.
+- Game panel > "DLSS 5": Install / update copies renodx-dlss5.addon64 plus the NVIDIA runtimes (nvngx_dlssnr.dll, nvngx_dlss.dll, optional nvngx_dlssg.dll)
+  from the runtime folder next to the game; a DLL the game already has is never overwritten. Remove deletes exactly the files that were put there.
+- 64-bit games only (the add-on has no 32-bit build). Not installed for emulated games or games where ReShade is loaded through OptiScaler.
+- A note is shown when another DLSS add-on (*dlss*.addon64) is already in the game folder: two neural add-ons on one frame conflict.
+- The add-on itself is never downloaded. Downloads left: nvngx_dlss.dll / nvngx_dlssg.dll from NVIDIA's public DLSS repository, and the DLSS5-Feeder (below).
+
+ADDED: DLSS5-Feeder route (32-bit games, games without DLSS)
+- renodx-dlss5 on its own only works in a game that makes DLSS calls itself. The DLSS5-Feeder (github.com/jlrouzies-fr/DLSS5-Feeder) makes those calls from
+  ReShade's frame + depth + its own built-in motion vectors, so it also covers 32-bit games and games without DLSS.
+- Game panel > DLSS 5: one "Install / update DLSS 5" button picks the route (Auto: Feeder for 32-bit games and games without their own nvngx_dlss.dll,
+  an existing install keeps its route); the box beside it overrides it. (Earlier in this version: "Install via Feeder".) The newest release is downloaded from the project's official GitHub releases page (only that repository,
+  only github hosts), checked against the SHA-256 printed on the release page, and only the four known files are taken out of the zip.
+  Downloads > DLSS 5 > DLSS5-Feeder can also download / update / remove it.
+- 64-bit game: dlss5-feed.addon64 + renodx-dlss5.addon64 + NVIDIA runtimes next to the exe, DLSS5_Feed.fx in reshade-shaders\Shaders.
+- 32-bit game: dlss5-feed.addon32 next to the exe; host64\ gets dlss5-feed-host64.exe, the 64-bit ReShade of the add-on build as dxgi.dll,
+  renodx-dlss5.addon64 and the NVIDIA runtimes. Add-on and host always come from the same release (their protocol versions must match).
+- The game's preset gets the DLSS5_Feed technique switched on and DLSS5_MV_PROVIDER=5 (built-in motion vectors) unless it already chose a provider.
+  The preset is backed up once (.rsm-backup). Remove DLSS 5 switches it off again.
+- Switching between "Install / update DLSS 5" and "Install via Feeder" removes the other route's files first. Updating the add-on or the Feeder store
+  is applied to a game's files when the game starts.
+- DLSS 5 (both routes) is now also allowed for games where ReShade is loaded through OptiScaler (it was refused before).
+- Downloads > DLSS 5: one "Import" button for the add-on (the .addon64 file or an archive that has it) replaces From file / From folder / From archive;
+  the NVIDIA runtime card has one "Import" button too (a runtime DLL or an archive); every Install / Reinstall button is blue; the Feeder card has an Install / Reinstall button; "GitHub" buttons are now "Homepage". The DLSS 5 settings tab shows the Feeder too.
+- Game panel > DLSS 5: Install and the route box only show while DLSS 5 is not installed (Remove shows once it is); the "Add-on source" button is gone.
+  An installed game is brought up to date when it starts (add-on / Feeder updates, and runtime DLLs that were added to the runtime folder later).
+- When OptiScaler is removed from a game, ReShade64.dll (the ReShade that loaded through it, or that the OptiScaler Injector moved there) is renamed back to a
+  normal proxy DLL (the game's own name, else dxgi.dll / the chosen API's name) when the game starts or its panel opens. A file that is not ReShade is never replaced.
+- 32-bit games: Windows' per-app graphics preference for host64\\dlss5-feed-host64.exe is set to High performance (unless you already chose one), because the helper
+  otherwise runs on DXGI's default adapter, which on a laptop is the integrated GPU ("not an NVIDIA GPU" in dlss5-feed-host.log). Remove DLSS 5 clears it again.
+- The DLSS 5 status line names any other DLSS add-on that is loaded in the game (a second tab in ReShade's overlay) and says where it came from.
+- Not covered: Direct3D 9 games still need dgVoodoo2 in front; Vulkan games need ReShade's add-on build as a Vulkan layer (and AddonPath=.\ under [ADDON]).
+
+REMOVED: the AIO add-on (standalone-dlssnr.addon64), its nvngx.dll bridge, DLSS5_AIO_Feed.fx / StandaloneBoundary.fx, the 32-bit package with the host64 folder,
+  and the GitHub release / checksum download code.
+- Old downloads (DLSS5\Release, DLSS5\Release32) are deleted from the plugin data on start.
+- Games that still carry the old files are recognised: the panel says so, and Install / update DLSS 5 (or Remove DLSS 5) deletes the old files
+  (including host64) before putting the new ones. They are left alone on game start until then.
+
+Version 1.2.6 - DLSS 5
+
+NEW: DLSS 5 for ReShade through the DLSS5 ReShade AIO add-on (https://github.com/kibblerz/DLSS5-Reshade-AIO)
+- Game panel > "DLSS 5": Install / update, Remove, shortcut to the NVIDIA runtime folder. Installing for a game that has no ReShade yet
+  sets up ReShade (add-on build) for it first. Games that use the standard ReShade build must be switched to "ReShade Addon" first.
+- Downloads the newest release from GitHub (standalone-dlssnr.addon64, nvngx.dll, DLSS5_AIO_Feed.fx and StandaloneBoundary.fx when the
+  release has it) and copies them next to the game's ReShade; the shaders go to the game's reshade-shaders\Shaders.
+- The NVIDIA runtime files (nvngx_dlssnr.dll, nvngx_dlss.dll, optional nvngx_dlssg.dll for Frame Generation) are not part of the release and
+  cannot be downloaded for you: put them in the runtime folder (Settings > ReShade > DLSS 5 tab, default is inside the plugin data) and they
+  are copied into every game that gets DLSS 5. A DLL the game already has is never overwritten.
+- Downloads > DLSS 5: download the add-on, download nvngx_dlss.dll and nvngx_dlssg.dll straight from NVIDIA's DLSS repository
+  (github.com/NVIDIA/DLSS, NVIDIA RTX SDKs license), and import nvngx_dlssnr.dll (not published by NVIDIA) from a folder or an archive (.zip / .7z / .rar / .tar / .gz / .xz) you already have it in. .rar works through the full 7-Zip
+  (7z.exe + 7z.dll, 7-Zip 26.06, shipped in Tools with its license) or an installed 7-Zip; the small 7za.exe cannot read RAR.
+- Installed components > DLSS 5: the downloaded add-on and the NVIDIA runtime DLLs, each with Remove. DLLs are only deleted from the default
+  runtime folder, never from a folder you chose. The Settings > ReShade >
+  DLSS 5 tab (runtime folder) only shows once the add-on is downloaded.
+- 64-bit and 32-bit games. A 32-bit game gets the release's 32-bit package: standalone-dlssnr.addon32 next to its 32-bit ReShade (add-on build)
+  plus a host64 folder with the x64 wrapper, the bridge, a 64-bit ReShade (the add-on build's ReShade64.dll as host64\dxgi.dll) and the NVIDIA
+  runtimes. The add-on's own settings files (dlss5-aio-x86.cfg, host64\ReShade.ini / ReShadePreset.ini) are only written when missing.
+  Direct3D 9 games need the d3d9.dll proxy. Remove deletes host64 completely when the install created it.
+- Not installed for emulated games or games where ReShade is loaded through OptiScaler.
+- Remove (or removing ReShade) deletes exactly the files DLSS 5 put into the game; a re-inject puts them back.
+
+Version 1.2.5 - emulator API detection
+
+FIX: games of the same emulator showed different APIs (e.g. PCSX2: one "Direct3D 12 (32-bit) [manual preset]", another "Vulkan assumed")
+- The API / bitness of an emulated game now belongs to the emulator exe, not to the game. A game's own saved choice is ignored (and
+  cleaned up) for emulated games; the choice is stored per emulator (reshade_emulator_api.json) and shared by all its games, injected or not.
+- The shown bitness follows the emulator exe's real bitness (no more "32-bit" for a 64-bit emulator).
+
+FIX: emulators that are not in the known list (e.g. SUPER ZSNES) were detected as Direct3D 12
+- For emulated games the exe analysis no longer looks at the folder around the exe (D3D12 runtimes, sibling DLLs, engine markers),
+  which could belong to other programs in a shared emulator folder. Only the exe's own imports / strings count.
+- ZSNES / SUPER ZSNES default to Direct3D 11; more emulators (bsnes, higan, Mesen, Nestopia, FCEUX, Project64, DeSmuME, VBA, Mednafen) are recognised.
+
+NEW: detection reads the renderer you picked inside the emulator (PCSX2.ini, DuckStation settings.ini, Dolphin.ini, RetroArch retroarch.cfg,
+  RPCS3 config.yml, PPSSPP ppsspp.ini, Cemu settings.xml, Ryujinx Config.json, yuzu / suyu / sudachi / Citra / Azahar / Lime3DS qt-config.ini,
+  Xenia xenia.config.toml, Vita3K config.yml, Flycast emu.cfg, MAME mame.ini; portable and Documents/AppData layouts).
+  Emulators with a single renderer (melonDS, mGBA, xemu, Redream, shadPS4) use their fixed API; Snes9x goes through the normal exe analysis. Falls back to the emulator's usual API only when that is not found.
+  The Detection box says where the answer came from.
+
+Version 1.2.4 - preset dropdown and game-named preset file
+
+CHANGE: preset dropdown in the game panel
+- The "(automatic: platform / global preset)" entry is only listed while ReShade is NOT injected. Once injected, the dropdown shows
+  the game's own preset (named after the game) by default, not one of the imported presets. Imported presets stay in the list; picking
+  one replaces the game's preset (the old one is kept as a backup). Removing ReShade brings the automatic entry back.
+
+FIX: games of the same emulator showed different APIs (one "Vulkan [manual preset]", another "Direct3D 11 assumed")
+- ReShade is installed once per emulator, so the API / bitness preset is now shared by all games of that emulator: the game panel shows
+  the preset of the emulator's install, and changing it in one game updates the other games of that emulator.
+
+CHANGE: the game's own preset file is named after the game
+- Instead of "ReShadePreset.ini", a game folder now gets "<game name>.ini" (ReShade.ini points at it). Games injected by an older
+  version are renamed the next time their panel is opened (or when they start); the .rsm-backup file moves along. A file with the
+  game's name that is not a ReShade preset (e.g. the game's own settings) is never touched: " (ReShade)" is added to the name instead.
+- Emulated games keep their preset in the plugin data folder as before.
+
+Version 1.2.3 - add-ons, build dropdown, preset import, editor fixes
+
+NEW: installed components list what you imported
+- Installed components > Shaders / Add-ons also list shader folders and add-ons that came from "From archive" / "From folder" (or were
+  put there by hand), each with a Remove button (asks first, only deletes inside the shaders / add-ons folder). Your own copy of a
+  pack (e.g. iMMERSE Ultimate) shows up here instead of as the downloaded pack.
+
+CHANGE: game panel Add-ons section: removed the explanatory note and the "Also inject the global add-ons" checkbox (games always get the global add-ons).
+
+NEW: global add-ons (Settings > Add-ons tab)
+- Every add-on found in the add-ons folder has a tick. Ticked add-ons are copied next to ReShade in every injected game when the
+  settings are saved, and into every game you inject later. A game can opt out ("Also inject the global add-ons" in its Add-ons
+  section) and can tick more of its own.
+
+FIX: add-ons ticked in the game panel were never injected
+- The ticks were only read when pressing Inject, but that button is hidden once ReShade is injected, and the ticks were lost whenever
+  the panel re-detected the game. Ticks are now saved per game and applied at once: ticking copies the file into the game, unticking
+  removes it (only files ReShade Manager copied). Games injected by an older version keep the add-ons they already have.
+- The add-ons folder shown in the game panel now falls back to the default folder like the rest of the plugin.
+- A warning is shown when add-ons are wanted but the game uses the standard ReShade build (add-ons only load in the add-on build).
+
+FIX: "ReShade build" dropdown in the game panel was empty (bound to names that did not exist)
+- It lists "Use global default / ReShade / ReShade Addon" again. Changing it replaces the ReShade DLL in the game immediately. The note
+  under it says when the chosen build is not installed and another one is used instead.
+
+NEW: "Import..." button in the game panel's ReShade preset section (presets .ini, packs .zip / .7z). One imported preset is selected for the game.
+
+FIX: preset editor showed macro names (CURR_ITEMS, SECTION_LEVELS, CONCAT(...)) and raw help-text settings (UIHELP)
+- Effects are now preprocessed: #define macros (also function-like, # and ##) are expanded in labels, items, categories and numbers;
+  #if / #else branches that are off are ignored; settings declared by macros are found.
+- A macro that cannot be resolved is no longer shown as if it were text.
+- Categories are collapsible groups (closed when the effect says so). Settings that only exist to show help text are shown as text.
+- Blank labels no longer fall back to the variable name; settings declared twice show once.
+
+Version 1.2.2 - global / platform presets, detection
+
+NEW: global preset and presets by platform (Settings > ReShade > Presets tab)
+- "Default preset": one imported preset that every game uses unless it has its own.
+- "Presets by platform": rules like "Sony PlayStation, Sony PlayStation 2, Nintendo GameCube ... -> CRT". The rule dialog has a
+  "Tick retro platforms (up to PS2 era)" shortcut. A platform can only be in one rule; the first matching rule wins over the default.
+- Order for a game: its own choice > platform rule > default preset. The game's "ReShade preset" dropdown has two new first entries:
+  "(automatic: platform / global preset)" (the default) and "(keep current preset)" (opts the game out of rules and the default).
+- Games follow the preset file itself (ReShade.ini PresetPath points into the preset library), so editing it, in the editor or in the
+  ReShade overlay, changes every game that follows it. Emulated games get it when they start; other games on Save and at launch.
+  A preset picked inside ReShade's overlay for one game is left alone.
+
+FIX: games with OptiScaler were read as Direct3D 12 (ReshadeInjectionService.cs, GraphicsApiDetector.cs)
+- OptiScaler's D3D12_Optiscaler folder (it contains D3D12Core.dll) and an OptiScaler d3d12.dll proxy were counted as the game's own
+  D3D12 runtime, which also switched the Vulkan check off. They are ignored now.
+- An exe with no Direct3D import that has Vulkan / SPIR-V libraries beside it (vulkan-1.dll, glslang, spirv, shaderc ...) is Vulkan.
+- shadPS4, RPCS3, Cemu, Ryujinx, Yuzu / Suyu / Sudachi and Vita3K are treated like PCSX2: Vulkan assumed (pick another API preset if needed).
+
+Version 1.2.1 - emulator fixes
+
+IMPROVED: graphics API detection (GraphicsApiDetector.cs, new; ReshadeInjectionService.cs)
+- Order: launch arguments (-vulkan, -dx12, -force-d3d11, -force-glcore, --renderer=vulkan ...), DXVK in the folder, the usual API of
+  a known emulator (PCSX2: Vulkan, RetroArch: Direct3D 11), Vulkan evidence in the exe, the old import-table scoring, and last
+  the game's own DLLs / Vulkan files for an exe that said nothing.
+- Ports that load Vulkan at run time (volk, SDL, shadPS4 style) have no vulkan-1.dll import and were read as Direct3D 12 because
+  strings such as "d3d12.dll" outweighed the Vulkan hint, or as unknown. The exe's data sections (not code or resources, up to
+  160 MB, cached per file) are now searched for the entry points of a real Vulkan renderer; with no Direct3D import that is Vulkan.
+  A game that really imports Direct3D or ships the D3D12 runtime is still scored as before.
+- An exe that says nothing (launcher, renderer in an engine DLL): the biggest game DLLs next to it are read the same way.
+- Detection shows why when it was not the plain import table, e.g. "[the exe loads Vulkan at run time and has no Direct3D import]".
+- GraphicsApiDetector.cs only needs PeImportReader and the two enums, so it can be copied into another extension.
+
+CHANGE: the "Emulator & preset" section is removed from the game panel (emulator sharing and per-game presets still work).
+
+FIX: Vulkan preset
+GameSettingsViewModel.cs
+- Detection now offers "Vulkan (32-bit)" and "Vulkan (64-bit)". Picking one installs the Vulkan layer whether or not DXVK is present.
+
+FIX: PCSX2 detected as Direct3D 12
+ReshadeEmulatorSupport.cs, ReshadeInjectionService.cs, GameSettingsViewModel.cs
+- PCSX2 is now detected as Vulkan (it is the API it is normally used with; the exe itself only imports Direct3D). The architecture
+  still comes from the exe's PE header, so the current 64-bit PCSX2 shows as 64-bit.
+
+FIX: emulator shown as installed when it is not / missing Inject and Remove buttons
+ReshadeEmulatorSupport.cs, GameSettingsViewModel.cs, GameSettingsView.xaml
+- "ReShade installed for <emulator>" is only reported when the proxy DLL (or ReShade.ini for the Vulkan layer) is really in the
+  emulator folder. A saved record whose files are gone no longer counts, and "Inject ReShade" is offered again.
+- "Remove ReShade" is always shown for an emulated game while ReShade is injected, also when the game opted out of it.
+  It removes ReShade from the emulator folder (asks first when other games use it too; presets are kept).
+- The buttons share the top row equally (Inject / Don't use / Remove).
+
+CHANGE: emulator options always on
+GameSettingsView.xaml, GameSettingsViewModel.cs, ReshadeGameConfigStore.cs
+- "This game runs through an emulator" and "Use this game's own ReShade preset" are gone. Emulated games always share the
+  emulator's ReShade and always keep their own preset. Picking a well-known emulator exe with Browse exe marks a game as emulated.
+
+Version 1.2.0 - RenoDX (HDR) integration + preset download
+
+NEW: RenoDX, automatic
+RenoDxCatalog.cs, RenoDxService.cs (new), GameSettingsViewModel*.cs, ReShadeInjectorPlugin.cs, settings
+- The RenoDX wiki's Mods list is read (cached for 3 days, works offline from the cache): ~300 games with their own
+  mod plus ~800 games covered by the generic Unity / Unreal Extended / Source mods.
+- When ReShade is injected into a game (button, auto-inject on install, or library setup), the game's name is matched
+  against that list. Exact matches (and edition variants such as "Metro Exodus" / "Enhanced Edition") are applied
+  automatically; close-but-not-exact names are only suggested. Architecture (32/64-bit) and a "(Vulkan)" / "(DX11)"
+  tag in the wiki name are taken into account.
+- The matching add-on is downloaded into <add-ons folder>\RenoDX\<maintainer>\, copied next to ReShade and
+  recorded in the game's config. RenoDX needs the ReShade add-on build 6.8.0+: it is installed/updated automatically
+  and the game is switched to it.
+- When a game with RenoDX starts, a newer build is fetched (conditional request, 6 s timeout, at most every 12 h).
+- Only mods marked as working are installed automatically (setting: "Also install in-progress mods").
+  Nexus-only mods are not downloaded, but their Nexus page link is shown in the status text, in the library
+  summary and behind an "Open mod page" button in the game panel.
+- Safety: add-ons are only downloaded over https from GitHub hosts and must be a Windows DLL (MZ header).
+- New: main menu "ReShade Manager -> Match library with RenoDX..." (one confirmation, then sets up every matched game).
+- New: game menu "Install RenoDX (HDR mod)" (multi-select works) and a "RenoDX (HDR)" section in the game panel
+  with a per-game opt-out.
+- Not handled: games that use ReShade through the Vulkan layer (RenoDX is skipped and the panel says so).
+
+NEW: settings tab
+- Folders section has a "RenoDX" tab: one switch ("Install RenoDX automatically", off by default because RenoDX
+  needs an HDR display), the game-list status and "Refresh game list". Keeping RenoDX up to date is always on;
+  in-progress mods are skipped unless RenoDxIncludeInProgress is set in the settings file.
+
+NEW: ReShade presets (import once, pick per game)
+ReshadePresetService.cs (new), "Presets" tab in the folders section, "ReShade preset" dropdown in the game panel
+- Folders section -> Presets tab: import presets you downloaded (.ini or .zip containing presets, several at once),
+  remove them, open the library folder. From a zip only presets and shader/texture files are taken (never programs);
+  shaders go to <shaders>\_presets\<name>\.
+- Game panel -> "ReShade preset": a dropdown of the imported presets. Picking one makes it the game's preset right away
+  (the old one is kept once as .rsm-backup) and lists shader files it needs that are not installed. If ReShade is not
+  injected yet, the choice is saved and applied on the next inject. "(keep current preset)" leaves the game alone.
+
+NEW: preset editor + rename
+ReshadePresetFile.cs, ReshadeShaderInfo.cs, PresetEditor.cs (new)
+- Presets tab: "Rename" and "Edit". A file imported under the default name "ReShadePreset" asks
+  for a real name. Renaming also updates the games that use the preset.
+- Game panel -> ReShade preset -> "Edit values...": edits the preset the game really uses (or the chosen imported
+  preset when ReShade is not in the game yet).
+- The editor lists the preset's effects (tick = on/off) and shows the selected effect's settings. When the effect's
+  .fx is in the shader folder its declared settings become sliders (ui_min/ui_max), dropdowns (ui_items) and
+  checkboxes; otherwise, and for effects written with macros, values are plain text boxes. Everything else in the
+  file (comments, unknown keys, order) is preserved when saving. Saving an imported preset updates the games using it.
+
+NEW: one importer for archives and folders (PackImporter.cs, PackImportUi.cs)
+Shaders tab "From archive" / "From folder" and the Presets tab "Import presets..." now use it. It reads .zip and .7z.
+- Finds shaders (under a Shaders folder, or loose .fx/.fxh), textures (under a Textures folder), add-ons
+  (.addon / .addon32 / .addon64 anywhere) and presets (.ini with a Techniques= line). Programs, DLLs and everything
+  else are never copied.
+- No duplicates: a file that is already installed with the same contents (anywhere in the folder) is skipped.
+  A file with the same name but different contents is only replaced after asking: Yes = overwrite, No = leave.
+- Add-ons run inside games, so they are only added after a confirmation; they go to <add-ons folder>\<archive name>.
+- Presets from an archive go to the preset library (an archive with one preset gives it the archive's name).
+- Shows a summary: added / already installed and skipped / overwritten / left.
+- Fix: textures from a preset zip used to be copied into the shaders folder, where ReShade does not look for them.
+
+FIX: your own copy of a pack (e.g. iMMERSE Pro/Ultimate) was treated as the public one and replaced
+- Shader and add-on packages (CShade, iMMERSE, ZenteonFX, LumeniteFX, CRT-Royale, REST, ShaderToggler) are now only
+  "installed", updated or removed by ReShade Manager when ReShade Manager installed them (a .reshade-manager marker
+  file in the folder, or a version it recorded). A same-named folder that came from you is never updated, replaced
+  or deleted, and is no longer listed as the public pack.
+- Pressing Install on a pack whose folder already exists and was not installed by ReShade Manager asks first
+  (it would replace everything in that folder); No leaves it alone.
+- Importing files into a folder that ReShade Manager had been managing makes that folder yours (no more updates).
+- Packs installed by older versions keep working (they have a recorded version).
+
+NEW: CRT-Royale shader pack
+- Downloads -> shaders: "CRT-Royale" (github.com/akgunter/crt-royale-reshade), installed like the other packs into its
+  own folder, listed under Installed with a Remove button.
+
+IMPROVED: preset editor
+- Finds effects the way ReShade does: the game's own shader folders (ReShade.ini EffectSearchPaths) first, then the
+  plugin's shader folder, and reads settings that are declared inside #include files.
+- Says why an effect shows plain values (file not found, or found but its settings could not be read).
+- Plain values get readable names, obvious on/off keys (BYPASS_..., ENABLE_...) become checkboxes, and long lists of
+  raw values are folded into a collapsed section.
+
+FIX
+- Re-injecting a game reset its per-game "ReShade build" choice to default; it is now kept.
+

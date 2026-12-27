@@ -1,0 +1,1176 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:ReShadeInjector" x:Class="ReShadeInjector.ReShadeInjectorSettingsView" FontWeight="Normal" mc:Ignorable="d" d:DesignWidth="560">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="DarkTheme.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+      <local:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
+      <SolidColorBrush x:Key="SwitchTrackOffBrush" Color="#FF3D4149"/>
+      <SolidColorBrush x:Key="SwitchTrackOnBrush" Color="#FF1A9FFF"/>
+      <SolidColorBrush x:Key="SwitchThumbBrush" Color="#FFF5F6F7"/>
+      <Style x:Key="ToggleSwitchStyle" TargetType="ToggleButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="True"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ToggleButton">
+              <Grid Background="Transparent">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="40"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StateLabel" Text="Off" Visibility="{DynamicResource Windows11Only}" VerticalAlignment="Center" Margin="0,0,9,0" Foreground="{DynamicResource ReShadeText}"/>
+                <Grid Grid.Column="1" Width="40" Height="20">
+                  <Border x:Name="Track" CornerRadius="10" Background="{DynamicResource SwitchTrackOffBrush}" BorderBrush="{DynamicResource SwitchTrackBorderBrush}" BorderThickness="1"/>
+                  <Ellipse x:Name="Thumb" Width="{DynamicResource SwitchThumbSize}" Height="{DynamicResource SwitchThumbSize}" Fill="{DynamicResource SwitchThumbBrush}" HorizontalAlignment="Left" Margin="{DynamicResource SwitchThumbLeftMargin}"/>
+                </Grid>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="Track" Property="Background" Value="{DynamicResource SwitchTrackOnBrush}"/>
+                  <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource SwitchTrackOnBrush}"/>
+                  <Setter TargetName="StateLabel" Property="Text" Value="On"/>
+                  <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource SwitchThumbOnBrush}"/>
+                  <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                  <Setter TargetName="Thumb" Property="Margin" Value="{DynamicResource SwitchThumbRightMargin}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.5"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <!-- Both themes use separated cards instead of divider lines. -->
+      <Style x:Key="SwitchRowStyle" TargetType="Grid">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="MinHeight" Value="56"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
+      </Style>
+      <Style x:Key="SteamSettingsRow" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource UiCard}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="16,12"/>
+        <Setter Property="MinHeight" Value="56"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
+      </Style>
+      <Style x:Key="OptiSectionPanel" TargetType="Border">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+      </Style>
+      <SolidColorBrush x:Key="UiCard" Color="#FF23262E"/>
+      <SolidColorBrush x:Key="UiCardHover" Color="#FF3D4450"/>
+      <SolidColorBrush x:Key="UiBorder" Color="#FF23262E"/>
+      <SolidColorBrush x:Key="UiBorderHover" Color="#FF434953"/>
+      <SolidColorBrush x:Key="UiDivider" Color="#FF3D4450"/>
+      <SolidColorBrush x:Key="UiAccent" Color="#FF4A9EFF"/>
+      <Style x:Key="GlobalSettingsButton" TargetType="Button">
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="Background" Value="{DynamicResource UiButton}"/>
+        <Setter Property="Foreground" Value="#FFF1F3F6"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="12,7"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontFamily}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSize}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource UiButtonCornerRadius}">
+                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Surface" Property="Opacity" Value="0.86"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Surface" Property="Opacity" Value="0.70"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style TargetType="Button" BasedOn="{StaticResource GlobalSettingsButton}"/>
+      <Style x:Key="ReShadePanel" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource UiCard}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource UiDivider}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="7"/>
+        <Setter Property="Padding" Value="14,12"/>
+      </Style>
+      <!-- Global settings use the same enclosed section treatment as the per-game menu. -->
+      <ControlTemplate x:Key="UnifiedSectionTemplate" TargetType="Expander">
+        <Border x:Name="Outer" Background="{DynamicResource UiCard}" BorderBrush="{DynamicResource UiBorder}" BorderThickness="1" CornerRadius="{DynamicResource UiSectionCornerRadius}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" MinHeight="42"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="HeaderBg" Grid.Row="0" Background="Transparent" CornerRadius="{DynamicResource UiSectionHeaderCornerRadius}">
+              <Grid>
+                <Border x:Name="ExpandedAccent" Width="3" HorizontalAlignment="Left" Margin="0,8,0,8" CornerRadius="1.5" Background="{DynamicResource ReShadeAccent}" Visibility="Collapsed" IsHitTestVisible="False"/>
+                <ToggleButton x:Name="HeaderToggle" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="13,0">
+                  <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                      <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter ContentSource="Content" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                      </Border>
+                    </ControlTemplate>
+                  </ToggleButton.Template>
+                  <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                </ToggleButton>
+              </Grid>
+            </Border>
+            <Border x:Name="ContentBorder" Grid.Row="1" Visibility="Collapsed" BorderBrush="{DynamicResource UiDivider}" BorderThickness="0,1,0,0" Padding="14,12,14,14" Background="{DynamicResource ReShadeBg}" CornerRadius="{DynamicResource UiSectionContentCornerRadius}">
+              <ContentPresenter ContentSource="Content"/>
+            </Border>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource UiBorderHover}"/>
+            <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiCardHover}"/>
+          </Trigger>
+          <Trigger Property="IsExpanded" Value="True">
+            <Setter TargetName="ContentBorder" Property="Visibility" Value="Visible"/>
+            <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiExpandedHeader}"/>
+            <Setter TargetName="ExpandedAccent" Property="Visibility" Value="Visible"/>
+            <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource UiBorderHover}"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+      <!-- Separate neutral cards follow Windows Settings; open state stays clear without arrows. -->
+      <ControlTemplate x:Key="Windows11SectionTemplate" TargetType="Expander">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" MinHeight="52"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Border x:Name="HeaderBg" Background="{DynamicResource UiCard}" CornerRadius="4">
+            <Grid>
+              <Border x:Name="ExpandedAccent" Width="3" HorizontalAlignment="Left" Margin="0,9,0,9" CornerRadius="1.5" Background="{DynamicResource ReShadeAccent}" Visibility="Collapsed" Opacity="0.8" IsHitTestVisible="False"/>
+              <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Cursor="Hand" Padding="16,12" HorizontalContentAlignment="Stretch">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                      <ContentPresenter ContentSource="Content" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </Border>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+              </ToggleButton>
+            </Grid>
+          </Border>
+          <ContentPresenter x:Name="ContentSite" Grid.Row="1" Visibility="Collapsed" ContentSource="Content" Margin="0,5,0,0"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiHeaderHover}"/>
+          </Trigger>
+          <Trigger Property="IsExpanded" Value="True">
+            <Setter TargetName="ContentSite" Property="Visibility" Value="Visible"/>
+            <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiExpandedHeader}"/>
+            <Setter TargetName="ExpandedAccent" Property="Visibility" Value="Visible"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+      <Style x:Key="TreeBranchExpander" TargetType="Expander">
+        <Setter Property="IsExpanded" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource ReShadeText}"/>
+        <Setter Property="Template" Value="{StaticResource Windows11SectionTemplate}"/>
+        <Setter Property="Margin" Value="0,0,0,10"/>
+      </Style>
+
+      <!-- Download / installed-component cards -->
+      <Style x:Key="DownloadCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource UiCard}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource UiDivider}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="12,9"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+      </Style>
+      <Style x:Key="CardTitle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+      </Style>
+      <Style x:Key="CardDesc" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="Foreground" Value="{DynamicResource ReShadeTextMuted}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,2,0,0"/>
+      </Style>
+      <Style x:Key="BadgeBase" TargetType="Border">
+        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="6,1"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="BadgeGreen" TargetType="Border" BasedOn="{StaticResource BadgeBase}">
+        <Setter Property="Background" Value="#263DCF7A"/>
+        <Setter Property="BorderBrush" Value="#663DCF7A"/>
+      </Style>
+      <Style x:Key="BadgePurple" TargetType="Border" BasedOn="{StaticResource BadgeBase}">
+        <Setter Property="Background" Value="#26B08CFF"/>
+        <Setter Property="BorderBrush" Value="#66B08CFF"/>
+      </Style>
+      <Style x:Key="BadgeTextGreen" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="#FF3DCF7A"/>
+      </Style>
+      <Style x:Key="BadgeTextPurple" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="#FFB08CFF"/>
+      </Style>
+      <!-- Primary action: "Install" until the item exists, then a neutral "Reinstall". Bind Tag to the installed flag. -->
+      <Style x:Key="InstallButton" TargetType="Button" BasedOn="{StaticResource GlobalSettingsButton}">
+        <Setter Property="Content" Value="Install"/>
+        <Setter Property="MinWidth" Value="88"/>
+        <Setter Property="Margin" Value="8,0,0,0"/>
+        <Setter Property="Background" Value="{DynamicResource UiPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiPrimaryText}"/>
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+            <Setter Property="Content" Value="Reinstall"/>
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="CardSecondaryButton" TargetType="Button" BasedOn="{StaticResource GlobalSettingsButton}">
+        <Setter Property="Margin" Value="8,0,0,0"/>
+      </Style>
+      <!-- Pill tabs used to switch between Download groups. -->
+      <Style x:Key="PillTab" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource ReShadeTextMuted}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSize}"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="RadioButton">
+              <Border x:Name="Pill" Background="Transparent" CornerRadius="14" Padding="16,5">
+                <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Pill" Property="Background" Value="{DynamicResource UiHeaderHover}"/>
+                  <Setter Property="Foreground" Value="{DynamicResource ReShadeText}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="Pill" Property="Background" Value="{DynamicResource UiPrimary}"/>
+                  <Setter Property="Foreground" Value="{DynamicResource UiPrimaryText}"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <ScrollViewer Background="{DynamicResource ReShadeBg}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24,20,24,24" HorizontalAlignment="Stretch">
+      <!-- ReShade -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource FolderIconGeometry}"/>
+                  <TextBlock Text="ReShade" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <RadioButton x:Name="CfgTabReShade" Style="{StaticResource PillTab}" GroupName="ConfigTabs" Content="ReShade" IsChecked="True"/>
+            <RadioButton x:Name="CfgTabShaders" Style="{StaticResource PillTab}" GroupName="ConfigTabs" Content="Shaders"/>
+            <RadioButton x:Name="CfgTabAddons" Style="{StaticResource PillTab}" GroupName="ConfigTabs" Content="Add-ons"/>
+            <RadioButton x:Name="CfgTabRenoDx" Style="{StaticResource PillTab}" GroupName="ConfigTabs" Content="RenoDX"/>
+            <RadioButton x:Name="CfgTabDlss5" Style="{StaticResource PillTab}" GroupName="ConfigTabs" Content="DLSS 5" Visibility="{Binding Dlss5ComponentsInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            <RadioButton x:Name="CfgTabPresets" Style="{StaticResource PillTab}" GroupName="ConfigTabs" Content="Presets"/>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabReShade, Converter={StaticResource BoolToVisibilityConverter}}">
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <TextBlock Text="ReShade folder" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                  <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding OpenReshadeFolderCommand}" ToolTip="Open this folder in Explorer"/>
+                  <TextBox Text="{Binding DisplayReshadeFolderPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <TextBlock Text="ReShade Addon folder" FontWeight="Normal" Margin="0,4,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                  <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding OpenReshadeAddonFolderCommand}" ToolTip="Open the ReShade Addon subfolder in Explorer"/>
+                  <TextBox Text="{Binding EffectiveAddonFolderPath, Mode=OneWay}" IsReadOnly="True" ToolTip="Defaults to a ReShade Addon subfolder under the ReShade folder."/>
+                </DockPanel>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <TextBlock Text="Default build" FontWeight="Normal" Margin="0,4,0,4"/>
+                <ComboBox Width="240" HorizontalAlignment="Left" ItemsSource="{Binding DefaultBuildChoices}" SelectedItem="{Binding SelectedDefaultBuild, Mode=TwoWay}" Margin="0,0,0,8" ToolTip="Games set to Use global default use this build."/>
+                <TextBlock Text="{Binding FolderStatusText}" Style="{StaticResource ReShadeStatusText}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="Auto inject into games" VerticalAlignment="Center" ToolTip="Automatically inject ReShade into newly installed games."/>
+                  <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.AutoInjectOnInstall, Mode=TwoWay}"/>
+                </Grid>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <TextBlock Text="Playnite shortcuts" FontWeight="Normal" Margin="2,10,0,6"/>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <Grid Margin="0,0,0,6">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="180"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="Per-game panel" VerticalAlignment="Center" ToolTip="Opens ReShade Manager for the selected library game."/>
+                  <Grid Grid.Column="1">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding Settings.PlayniteMenuHotkey, Mode=OneWay}" IsReadOnly="True" PreviewKeyDown="CapturePlayniteHotkey_PreviewKeyDown" ToolTip="Click here, then press any key or key combination."/>
+                    <Button Grid.Column="1" Content="Clear" Click="ClearPlayniteHotkey_Click" Margin="6,0,0,0" Padding="8,4"/>
+                  </Grid>
+                </Grid>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <Grid Margin="0,0,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="180"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="Global settings" VerticalAlignment="Center" ToolTip="Opens this plugin's global settings window."/>
+                  <Grid Grid.Column="1">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding Settings.GlobalSettingsHotkey, Mode=OneWay}" IsReadOnly="True" PreviewKeyDown="CaptureGlobalSettingsHotkey_PreviewKeyDown" ToolTip="Click here, then press any key or key combination."/>
+                    <Button Grid.Column="1" Content="Clear" Click="ClearGlobalSettingsHotkey_Click" Margin="6,0,0,0" Padding="8,4"/>
+                  </Grid>
+                </Grid>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabShaders, Converter={StaticResource BoolToVisibilityConverter}}">
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <TextBlock Text="Shaders" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                  <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding OpenShadersFolderCommand}" ToolTip="Open this folder in Explorer"/>
+                  <TextBox Text="{Binding DisplayShadersFolderPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <TextBlock Text="Textures" FontWeight="Normal" Margin="0,4,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                  <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding OpenTexturesFolderCommand}" ToolTip="Open this folder in Explorer"/>
+                  <TextBox Text="{Binding DisplayTexturesFolderPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabAddons, Converter={StaticResource BoolToVisibilityConverter}}">
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+              <Button Content="Browse" DockPanel.Dock="Right" MinWidth="72" Margin="6,0,0,0" Command="{Binding BrowseAddonsFolderCommand}" ToolTip="Choose a folder containing ReShade add-ons."/>
+                  <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="6,0,0,0" Command="{Binding OpenAddonsFolderCommand}" ToolTip="Open this folder in Explorer"/>
+                  <TextBox Text="{Binding Settings.AddonsFolderPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,8">
+                  <TextBlock Text="{Binding AddonsStatusText}" Style="{StaticResource ReShadeStatusText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+                <TextBlock Text="Global add-ons" Margin="0,2,0,4" FontWeight="SemiBold" Foreground="{DynamicResource ReShadeText}"/>
+                <ListBox ItemsSource="{Binding GlobalAddonChoices}" MaxHeight="200" BorderThickness="1">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Content="{Binding DisplayName}" ToolTip="{Binding ArchHint}" Margin="2,1"/>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabRenoDx, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="2,0,0,10" Text="RenoDX adds HDR to games, so you need an HDR display. When this is on, ReShade Manager finds the right RenoDX add-on for each game, installs it and keeps it updated."/>
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <DockPanel>
+                <StackPanel>
+                  <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Install RenoDX automatically" VerticalAlignment="Center" ToolTip="Finds the RenoDX HDR mod for a game by name and installs it (with the ReShade add-on build it needs) whenever ReShade is added to the game."/>
+                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.AutoRenoDx, Mode=TwoWay}"/>
+                  </Grid>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <TextBlock Text="{Binding RenoDxListStatusText}" Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="2,2,0,6"/>
+            <Button Content="Refresh game list" Command="{Binding RefreshRenoDxListCommand}" HorizontalAlignment="Left" MinWidth="120" Margin="0,0,0,4" ToolTip="Download the current RenoDX game list now."/>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabDlss5, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="2,0,0,10" Text="DLSS 5 (Neural Rendering) through the RenoDX renodx-dlss5 add-on: on its own in 64-bit games that have DLSS, or together with the DLSS5-Feeder in 32-bit games and games without DLSS. It needs an NVIDIA RTX GPU and the ReShade add-on build. Import the add-on once under Downloads &gt; DLSS 5, then install it per game in that game's settings. The add-on is experimental."/>
+            <TextBlock Text="{Binding Dlss5StatusText}" Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="2,2,0,6"/>
+            <WrapPanel Margin="0,0,0,10">
+              <Button Content="Open folder" Command="{Binding OpenDlss5FolderCommand}" MinWidth="96" Margin="0,0,6,4" ToolTip="The imported renodx-dlss5 add-on."/>
+              <Button Content="Homepage" Command="{Binding OpenDlss5PageCommand}" MinWidth="96" Margin="0,0,6,4" ToolTip="The RenoDX Discord invite (the add-on is shared in #DLSS5)."/>
+              <Button Content="Feeder folder" Command="{Binding OpenDlss5FeederFolderCommand}" MinWidth="96" Margin="0,0,6,4" ToolTip="The downloaded DLSS5-Feeder files."/>
+              <Button Content="Feeder homepage" Command="{Binding OpenDlss5FeederPageCommand}" MinWidth="96" Margin="0,0,0,4" ToolTip="The DLSS5-Feeder releases page."/>
+            </WrapPanel>
+
+            <TextBlock Text="NVIDIA runtime folder" FontWeight="SemiBold" Margin="2,10,0,2"/>
+            <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="2,0,0,6" Text="The add-on also needs nvngx_dlssnr.dll and nvngx_dlss.dll (and nvngx_dlssg.dll for Frame Generation). nvngx_dlssnr.dll usually ships with the add-on (importing the add-on from a folder or archive copies it here); Downloads &gt; DLSS 5 can download nvngx_dlss.dll and nvngx_dlssg.dll from NVIDIA. Everything here is copied next to each game that gets DLSS 5."/>
+            <DockPanel Margin="0,0,0,8">
+              <Button Content="Browse" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding BrowseDlss5RuntimeFolderCommand}"/>
+              <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding OpenDlss5RuntimeFolderCommand}" ToolTip="Open this folder in Explorer (it is created when missing)"/>
+              <TextBox Text="{Binding DisplayDlss5RuntimeFolder, Mode=OneWay}" IsReadOnly="True"/>
+            </DockPanel>
+            <Button Content="Use default folder" Command="{Binding ResetDlss5RuntimeFolderCommand}" HorizontalAlignment="Left" MinWidth="120" Margin="0,0,0,4"/>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabPresets, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="2,0,0,10" Text="Import ReShade presets you downloaded (a .ini file, or a .zip that contains presets), rename or edit them here, then pick one for each game in that game's settings."/>
+            <ListBox ItemsSource="{Binding ImportedPresets}" SelectedItem="{Binding SelectedImportedPreset, Mode=TwoWay}" MinHeight="90" MaxHeight="200" Margin="0,0,0,8"/>
+            <TextBlock Text="{Binding PresetsStatusText}" Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="2,0,0,6"/>
+            <WrapPanel>
+              <Button Content="Import presets..." Command="{Binding ImportPresetsCommand}" MinWidth="120" Margin="0,0,6,4"/>
+              <Button Content="Edit" Command="{Binding EditPresetCommand}" MinWidth="120" Margin="0,0,6,4"/>
+              <Button Content="Rename" Command="{Binding RenamePresetCommand}" MinWidth="120" Margin="0,0,6,4"/>
+              <Button Content="Remove" Command="{Binding RemovePresetCommand}" MinWidth="120" Margin="0,0,6,4"/>
+              <Button Content="Open folder" Command="{Binding OpenPresetFolderCommand}" MinWidth="96" Margin="0,0,0,4"/>
+            </WrapPanel>
+
+            <TextBlock Text="Default preset" FontWeight="SemiBold" Margin="2,16,0,2"/>
+            <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="2,0,0,6" Text="Used by every game that has no preset of its own. In a game's settings you can still pick another preset, or keep the game's current one."/>
+            <ComboBox ItemsSource="{Binding GlobalPresetChoices}" SelectedItem="{Binding GlobalPresetChoice, Mode=TwoWay}" Margin="0,0,0,4"/>
+
+            <TextBlock Text="Presets by platform" FontWeight="SemiBold" Margin="2,16,0,2"/>
+            <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="2,0,0,6" Text="A rule gives every game on the ticked platforms one preset, e.g. a CRT preset for all platforms up to the PS2 era. A rule beats the default preset. Changes apply when you press Save."/>
+            <ListBox ItemsSource="{Binding Settings.PlatformPresets}" SelectedItem="{Binding SelectedPlatformRule, Mode=TwoWay}" DisplayMemberPath="Display" MinHeight="70" MaxHeight="180" Margin="0,0,0,8"/>
+            <WrapPanel>
+              <Button Content="Add rule..." Command="{Binding AddPlatformRuleCommand}" MinWidth="120" Margin="0,0,6,4"/>
+              <Button Content="Edit rule..." Command="{Binding EditPlatformRuleCommand}" MinWidth="120" Margin="0,0,6,4"/>
+              <Button Content="Remove rule" Command="{Binding RemovePlatformRuleCommand}" MinWidth="120" Margin="0,0,0,4"/>
+            </WrapPanel>
+          </StackPanel>
+        </StackPanel>
+      </Expander>
+      <!-- Downloads -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource DownloadIconGeometry}"/>
+            <TextBlock Text="Downloads" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+          <RadioButton x:Name="TabReShade" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="ReShade" IsChecked="True"/>
+          <RadioButton x:Name="TabShaders" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="Shaders"/>
+          <RadioButton x:Name="TabAddons" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="Add-ons"/>
+          <RadioButton x:Name="TabDlss5" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="DLSS 5"/>
+        </StackPanel>
+          <StackPanel IsEnabled="{Binding ActionIdle}">
+          <StackPanel Visibility="{Binding IsChecked, ElementName=TabReShade, Converter={StaticResource BoolToVisibilityConverter}}">
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="Standard ReShade"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding StandardBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="The standard ReShade build."/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding StandardBuildInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Click="OpenReshadeDownload_Click" ToolTip="Open the ReShade homepage."/><Button Style="{StaticResource InstallButton}" Command="{Binding DownloadLatestCommand}" Tag="{Binding StandardBuildInstalled}" ToolTip="Download and install the standard ReShade build in Playnite."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="ReShade Add-on build"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding AddonBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border><Border Style="{StaticResource BadgePurple}"><TextBlock Style="{StaticResource BadgeTextPurple}" Text="ADD-ON SUPPORT"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="The add-on enabled ReShade build, needed for ReShade add-ons."/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding AddonBuildInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Click="OpenReshadeDownload_Click" ToolTip="Open the ReShade homepage."/><Button Style="{StaticResource InstallButton}" Command="{Binding DownloadLatestAddonCommand}" Tag="{Binding AddonBuildInstalled}" ToolTip="Download and install the add-on enabled ReShade build in Playnite."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=TabShaders, Converter={StaticResource BoolToVisibilityConverter}}">
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="Custom shader pack"/>
+                  
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Import a pack from an archive or a folder. Standard shaders install automatically with either ReShade build."/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="From archive" Click="InstallShaders_Click" ToolTip="Import a shader pack from a ZIP or 7z archive."/><Button Style="{StaticResource CardSecondaryButton}" Content="From folder" Click="InstallShadersFromFolder_Click" ToolTip="Import shader effects from a folder."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="CShade"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding CShadeInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Image and video processing shaders."/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding CShadeInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/papadanku/CShade" Click="OpenShaderRepository_Click" ToolTip="Open the project's homepage."/><Button Style="{StaticResource InstallButton}" Command="{Binding InstallCShadeCommand}" Tag="{Binding CShadeInstalled}" ToolTip="Download and install CShade."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="iMMERSE"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding IMMERSEInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Marty's ReShade effect collection."/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding IMMERSEInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/martymcmodding/iMMERSE" Click="OpenShaderRepository_Click" ToolTip="Open the project's homepage."/><Button Style="{StaticResource InstallButton}" Command="{Binding InstallIMMERSECommand}" Tag="{Binding IMMERSEInstalled}" ToolTip="Download and install iMMERSE."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="ZenteonFX"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding ZenteonFXInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Public ReShade shader collection."/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding ZenteonFXInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/Zenteon/ZenteonFX" Click="OpenShaderRepository_Click" ToolTip="Open the project's homepage."/><Button Style="{StaticResource InstallButton}" Command="{Binding InstallZenteonFXCommand}" Tag="{Binding ZenteonFXInstalled}" ToolTip="Download and install ZenteonFX."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="LumeniteFX"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding LumeniteFXInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="ReShade effects with supporting textures."/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding LumeniteFXInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/umar-afzaal/LumeniteFX" Click="OpenShaderRepository_Click" ToolTip="Open the project's homepage."/><Button Style="{StaticResource InstallButton}" Command="{Binding InstallLumeniteFXCommand}" Tag="{Binding LumeniteFXInstalled}" ToolTip="Download and install LumeniteFX."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="CRT-Royale"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding CrtRoyaleInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="CRT-Royale: a retro CRT monitor look (scanlines, phosphor mask, curvature)."/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding CrtRoyaleInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/akgunter/crt-royale-reshade" Click="OpenShaderRepository_Click" ToolTip="Open the project's homepage."/><Button Style="{StaticResource InstallButton}" Command="{Binding InstallCrtRoyaleCommand}" Tag="{Binding CrtRoyaleInstalled}" ToolTip="Download and install CRT-Royale."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=TabAddons, Converter={StaticResource BoolToVisibilityConverter}}">
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="ReShade Effect Shader Toggler (REST)"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding RestAddonInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Add-on for toggling effects on selected draw calls."/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding RestAddonInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/Pav-Osmolski/ReshadeEffectShaderToggler/releases" Click="OpenShaderRepository_Click" ToolTip="Open the project's homepage."/><Button Style="{StaticResource InstallButton}" Command="{Binding InstallRestAddonCommand}" Tag="{Binding RestAddonInstalled}" ToolTip="Download and install ReShade Effect Shader Toggler (REST)."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="ShaderToggler"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding ShaderTogglerInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Add-on for toggling shaders on selected draw calls."/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding ShaderTogglerInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/FransBouma/ShaderToggler" Click="OpenShaderRepository_Click" ToolTip="Open the project's homepage."/><Button Style="{StaticResource InstallButton}" Command="{Binding InstallShaderTogglerCommand}" Tag="{Binding ShaderTogglerInstalled}" ToolTip="Download and install ShaderToggler."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=TabDlss5, Converter={StaticResource BoolToVisibilityConverter}}">
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="renodx-dlss5 add-on"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding Dlss5AddonInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; IMPORTED"/></Border><Border Style="{StaticResource BadgePurple}"><TextBlock Style="{StaticResource BadgeTextPurple}" Text="RTX GPU"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="{Binding Dlss5AddonDescription}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="RenoDX Discord" Command="{Binding OpenDlss5PageCommand}" ToolTip="Open the RenoDX Discord invite. The add-on is shared in its #DLSS5 channel."/><Button Style="{StaticResource InstallButton}" Content="Import" Command="{Binding ImportDlss5AddonCommand}" Tag="{Binding Dlss5AddonInstalled}" ToolTip="Pick renodx-dlss5.addon64 (versioned names like renodx-dlss5-4.7.addon64 work too) or an archive that has it (.zip / .7z / .rar). nvngx_dlssnr.dll / nvngx_dlss.dll found next to the add-on go to the runtime folder as well."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="DLSS5-Feeder"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding Dlss5FeederInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; DOWNLOADED"/></Border><Border Style="{StaticResource BadgePurple}"><TextBlock Style="{StaticResource BadgeTextPurple}" Text="32-BIT / NO DLSS"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="{Binding Dlss5FeederDescription}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Command="{Binding OpenDlss5FeederPageCommand}" ToolTip="Open the DLSS5-Feeder releases page (the only official download)."/><Button Style="{StaticResource InstallButton}" Command="{Binding DownloadDlss5FeederCommand}" Tag="{Binding Dlss5FeederInstalled}" ToolTip="Download the newest DLSS5-Feeder release from GitHub and check it against the SHA-256 on its release page. Installing DLSS 5 via the Feeder in a game does this by itself."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <WrapPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="NVIDIA runtime DLLs"/>
+                  <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding Dlss5RuntimeComplete, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; READY"/></Border><Border Style="{StaticResource BadgePurple}"><TextBlock Style="{StaticResource BadgeTextPurple}" Text="RTX GPU"/></Border>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource CardDesc}" Text="{Binding Dlss5RuntimeDescription}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Style="{StaticResource CardSecondaryButton}" Content="Open folder" Command="{Binding OpenDlss5RuntimeFolderCommand}" ToolTip="Open the runtime folder. DLLs placed here are copied next to every game that gets DLSS 5."/><Button Style="{StaticResource CardSecondaryButton}" Content="Import" Command="{Binding ImportDlss5RuntimeCommand}" ToolTip="Pick nvngx_dlssnr.dll / nvngx_dlss.dll / nvngx_dlssg.dll (the other nvngx DLLs in the same folder come along) or an archive (.zip / .7z / .rar) that has them: only the NVIDIA runtime DLLs are taken out of it."/><Button Style="{StaticResource InstallButton}" Command="{Binding DownloadDlss5NvidiaCommand}" Tag="{Binding Dlss5NvidiaDownloaded}" ToolTip="Download nvngx_dlss.dll and nvngx_dlssg.dll from NVIDIA's DLSS repository on GitHub."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          </StackPanel>
+          </StackPanel>
+          <Border Margin="0,6,0,0">
+            <Border.Style>
+              <Style TargetType="Border" BasedOn="{StaticResource DownloadCard}">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding ActionStatusText}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding ActionStatusText}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <StackPanel>
+              <TextBlock Text="{Binding ActionStatusText}" Style="{StaticResource ReShadeStatusText}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <ProgressBar Height="8" Maximum="100" Value="{Binding ProgressValue}"
+                           IsIndeterminate="{Binding ProgressIndeterminate}"
+                           Visibility="{Binding ProgressVisibility}"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- Appearance -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource PaletteIconGeometry}"/>
+            <TextBlock Text="Appearance" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="200"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Theme preset" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="1" Width="200" HorizontalAlignment="Left" SelectedValuePath="Tag" SelectedValue="{Binding Settings.ThemePreset, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                  <ComboBoxItem Content="Steam" Tag="Steam"/>
+                  <ComboBoxItem Content="Steam Dark" Tag="Steam Dark"/>
+                  <ComboBoxItem Content="Windows 11" Tag="Windows 11"/>
+                </ComboBox>
+              </Grid>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="Glass effect" VerticalAlignment="Center"/>
+                  <TextBlock Text="Translucent cards, soft sheen, and highlighted borders." Opacity="0.7" FontSize="11" TextWrapping="Wrap" Margin="0,3,8,0"/>
+                </StackPanel>
+                <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                              IsChecked="{Binding Settings.GlassEffect, Mode=TwoWay}"
+                              ToolTip="Apply the glass treatment to ReShade settings and panels."/>
+              </Grid>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="150"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Top bar icon" VerticalAlignment="Center" ToolTip="Show the ReShade button in Playnite's top bar and choose its style."/>
+                <ComboBox Grid.Column="1" Width="140" HorizontalAlignment="Left"
+                          ItemsSource="{Binding TopPanelIconChoices}"
+                          SelectedItem="{Binding Settings.TopPanelIcon, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          IsEnabled="{Binding Settings.ShowTopPanelIcon}"/>
+                <ToggleButton Grid.Column="2" Style="{StaticResource ToggleSwitchStyle}"
+                              IsChecked="{Binding Settings.ShowTopPanelIcon, Mode=TwoWay}"
+                              ToolTip="Show or hide the ReShade top bar button."/>
+              </Grid>
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- In-game controls -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource SlidersIconGeometry}"/>
+            <TextBlock Text="In-game controls" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                  </Grid.RowDefinitions>
+                  <TextBlock Grid.Row="0" Text="Menu (overlay)" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                  <ComboBox Grid.Row="0" Grid.Column="1" Width="160" HorizontalAlignment="Left" MaxDropDownHeight="180" Margin="0,0,0,6" ItemsSource="{Binding GlobalHotkeyChoices}" SelectedItem="{Binding Settings.HotkeyOverlay, Mode=TwoWay}"/>
+                  <TextBlock Grid.Row="1" Text="Toggle effects" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                  <ComboBox Grid.Row="1" Grid.Column="1" Width="160" HorizontalAlignment="Left" MaxDropDownHeight="180" Margin="0,0,0,6" ItemsSource="{Binding GlobalHotkeyChoices}" SelectedItem="{Binding Settings.HotkeyEffects, Mode=TwoWay}"/>
+                  <TextBlock Grid.Row="2" Text="Screenshot" VerticalAlignment="Center"/>
+                  <ComboBox Grid.Row="2" Grid.Column="1" Width="160" HorizontalAlignment="Left" MaxDropDownHeight="180" ItemsSource="{Binding GlobalHotkeyChoices}" SelectedItem="{Binding Settings.HotkeyScreenshot, Mode=TwoWay}"/>
+                </Grid>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- Updates -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource UpdateIconGeometry}"/>
+            <TextBlock Text="Updates" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <StackPanel>
+              <WrapPanel>
+                <Button Command="{Binding CheckManagedUpdatesCommand}" Margin="0,0,8,0" MinWidth="166" MinHeight="34" Padding="10,5" ToolTip="Check for available ReShade updates.">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource SearchIconGeometry}" Width="18" Height="18" Margin="0,0,8,0"/>
+                    <TextBlock Text="Check for updates" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+                <Button Content="Update now" Command="{Binding UpdateManagedComponentsCommand}" Visibility="{Binding HasAvailableUpdates, Converter={StaticResource BoolToVisibilityConverter}}"/>
+              </WrapPanel>
+              <TextBlock Text="{Binding ActionStatusText}" Style="{StaticResource ReShadeStatusText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="Automatic updates" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+              <ComboBox Grid.Column="1" Width="250" ItemsSource="{Binding AutomaticUpdateChoices}" SelectedItem="{Binding SelectedAutomaticUpdate, Mode=TwoWay}" ToolTip="Choose when ReShade checks for updates and whether it installs them automatically."/>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- Notifications -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource BellIconGeometry}"/>
+            <TextBlock Text="Notifications" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="On injection" VerticalAlignment="Center"/>
+                  <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.NotifyOnInject, Mode=TwoWay}"/>
+                </Grid>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <DockPanel>
+              <StackPanel>
+                <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="Updates" VerticalAlignment="Center"/>
+                  <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.NotifyOnUpdateAvailable, Mode=TwoWay}"/>
+                </Grid>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- Installed components -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource CubeIconGeometry}"/>
+            <TextBlock Text="Installed components" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel IsEnabled="{Binding ActionIdle}">
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <RadioButton x:Name="InstTabReShade" Style="{StaticResource PillTab}" GroupName="InstalledTabs" Content="ReShade" IsChecked="True"/>
+            <RadioButton x:Name="InstTabShaders" Style="{StaticResource PillTab}" GroupName="InstalledTabs" Content="Shaders"/>
+            <RadioButton x:Name="InstTabAddons" Style="{StaticResource PillTab}" GroupName="InstalledTabs" Content="Add-ons"/>
+            <RadioButton x:Name="InstTabDlss5" Style="{StaticResource PillTab}" GroupName="InstalledTabs" Content="DLSS 5"/>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=InstTabReShade, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding StandardBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="ReShade" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveStandardBuildCommand}" ToolTip="Remove ReShade (asks for confirmation)."/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding AddonBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="ReShade Add-on build" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveAddonBuildCommand}" ToolTip="Remove ReShade Add-on build (asks for confirmation)."/>
+              </Grid>
+            </Border>
+            <TextBlock Style="{StaticResource CardDesc}" Text="Nothing installed." Margin="2,4,0,0" Visibility="{Binding NoInstalledBuilds, Converter={StaticResource BoolToVisibilityConverter}}"/>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=InstTabShaders, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding CShadeInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="CShade" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveCShadeCommand}" ToolTip="Remove CShade (asks for confirmation)."/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding IMMERSEInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="iMMERSE" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveIMMERSECommand}" ToolTip="Remove iMMERSE (asks for confirmation)."/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding ZenteonFXInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="ZenteonFX" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveZenteonFXCommand}" ToolTip="Remove ZenteonFX (asks for confirmation)."/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding LumeniteFXInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="LumeniteFX" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveLumeniteFXCommand}" ToolTip="Remove LumeniteFX (asks for confirmation)."/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding CrtRoyaleInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="CRT-Royale" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveCrtRoyaleCommand}" ToolTip="Remove CRT-Royale (asks for confirmation)."/>
+              </Grid>
+            </Border>
+            <ItemsControl ItemsSource="{Binding ImportedShaders}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource DownloadCard}">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Style="{StaticResource CardDesc}" Text="{Binding Detail}" ToolTip="{Binding Path}"/>
+                      </StackPanel>
+                      <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" VerticalAlignment="Center" Command="{Binding DataContext.RemoveImportedShaderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" ToolTip="Delete these imported files (asks for confirmation)."/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource CardDesc}" Text="Nothing installed." Margin="2,4,0,0" Visibility="{Binding NoInstalledShaders, Converter={StaticResource BoolToVisibilityConverter}}"/>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=InstTabAddons, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding RestAddonInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="ReShade Effect Shader Toggler (REST)" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveRestAddonCommand}" ToolTip="Remove ReShade Effect Shader Toggler (REST) (asks for confirmation)."/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding ShaderTogglerInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="ShaderToggler" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveShaderTogglerCommand}" ToolTip="Remove ShaderToggler (asks for confirmation)."/>
+              </Grid>
+            </Border>
+            <ItemsControl ItemsSource="{Binding ImportedAddons}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource DownloadCard}">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Style="{StaticResource CardDesc}" Text="{Binding Detail}" ToolTip="{Binding Path}"/>
+                      </StackPanel>
+                      <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" VerticalAlignment="Center" Command="{Binding DataContext.RemoveImportedAddonCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" ToolTip="Delete these imported files (asks for confirmation)."/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource CardDesc}" Text="Nothing installed." Margin="2,4,0,0" Visibility="{Binding NoInstalledAddons, Converter={StaticResource BoolToVisibilityConverter}}"/>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=InstTabDlss5, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding Dlss5AddonInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="renodx-dlss5 add-on" FontWeight="SemiBold"/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="{Binding Dlss5InstalledDetail}"/>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" VerticalAlignment="Center" Command="{Binding RemoveDlss5AddonCommand}" ToolTip="Remove the imported renodx-dlss5 add-on (asks for confirmation). Games that already have it keep their files."/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding Dlss5FeederInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="DLSS5-Feeder" FontWeight="SemiBold"/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="{Binding Dlss5FeederInstalledDetail}"/>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" VerticalAlignment="Center" Command="{Binding RemoveDlss5FeederCommand}" ToolTip="Remove the downloaded DLSS5-Feeder (asks for confirmation). Games that already have it keep their files."/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource DownloadCard}" Visibility="{Binding Dlss5RuntimePresent, Converter={StaticResource BoolToVisibilityConverter}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="NVIDIA runtime DLLs" FontWeight="SemiBold"/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="{Binding Dlss5RuntimeInstalledDetail}" TextWrapping="Wrap"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button Style="{StaticResource CardSecondaryButton}" Content="Open folder" Command="{Binding OpenDlss5RuntimeFolderCommand}"/>
+                  <Button Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" Command="{Binding RemoveDlss5RuntimeCommand}" Visibility="{Binding Dlss5RuntimeRemovable, Converter={StaticResource BoolToVisibilityConverter}}" ToolTip="Delete these DLLs from the runtime folder (asks for confirmation). Games that already have them keep their copies."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <TextBlock Style="{StaticResource CardDesc}" Text="Nothing installed." Margin="2,4,0,0" Visibility="{Binding NoInstalledDlss5, Converter={StaticResource BoolToVisibilityConverter}}"/>
+          </StackPanel>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
