@@ -17,7 +17,7 @@ namespace ReShadeInjector.ReShade
     }
 
     /// <summary>
-    /// Cooperation with OptiScaler (installed by the OptiScaler Injector extension or by hand).
+    /// Cooperation with OptiScaler (installed by the OptiScaler Manager extension or by hand).
     ///
     /// OptiScaler is itself a proxy DLL (dxgi.dll by default), so ReShade cannot also be installed under that
     /// name. OptiScaler documents the supported way: put ReShade next to it as ReShade64.dll and set
@@ -34,7 +34,7 @@ namespace ReShadeInjector.ReShade
         /// <summary>Copy of a ReShade64.dll that was already there (an OptiScaler build brings its own), restored on Remove.</summary>
         public const string BackupSuffix = ".reshademanager-orig";
 
-        /// <summary>Suffix the OptiScaler Injector's ReShade toggle uses for a switched-off ReShade.</summary>
+        /// <summary>Suffix the OptiScaler Manager's ReShade toggle uses for a switched-off ReShade.</summary>
         public const string DisabledSuffix = ".disabled";
 
         // The proxy names OptiScaler can be installed as.

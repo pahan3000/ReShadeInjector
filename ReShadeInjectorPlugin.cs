@@ -1786,6 +1786,7 @@ namespace ReShadeInjector
         public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
         {
             base.OnApplicationStarted(args);
+            PluginUpdate.Start(GetPluginUserDataPath(), PlayniteApi);
             PlayniteApi.Database.Games.ItemCollectionChanged += Games_ItemCollectionChanged;
             PlayniteApi.Database.Games.ItemUpdated += Games_ItemUpdated;
             try { InputManager.Current.PreProcessInput += OnPreProcessInput; } catch (Exception ex) { logger.Warn(ex, "ReShade Manager: could not register Playnite shortcut"); }
@@ -2189,7 +2190,7 @@ namespace ReShadeInjector
                 ShowMaximizeButton = false
             });
 
-            window.Title = $"ReShade Injector — {game.Name}";
+            window.Title = $"ReShade Manager — {game.Name}";
             window.Content = view;
             AppearancePalette.Apply(window, Settings.Settings.ThemePreset, Settings.Settings.GlassEffect);
             window.SetResourceReference(Control.BackgroundProperty, "ReShadeBg");

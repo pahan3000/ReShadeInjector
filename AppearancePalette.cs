@@ -17,6 +17,14 @@ namespace ReShadeInjector
         {
             bool windows = string.Equals(preset, "Windows 11", StringComparison.OrdinalIgnoreCase);
             bool steamDark = string.Equals(preset, "Steam Dark", StringComparison.OrdinalIgnoreCase);
+            bool follow = string.Equals(preset, "Follow Playnite", StringComparison.OrdinalIgnoreCase);
+            // Follow Playnite keeps the Steam layout; only the colors come from Playnite's active theme.
+            Color followPanel = Color.FromRgb(0x20, 0x23, 0x29), followAccent = Color.FromRgb(0x4A, 0x9E, 0xFF);
+            if (follow)
+            {
+                followPanel = PlaynitePanelColor() ?? followPanel;
+                followAccent = PlayniteAccentColor() ?? followAccent;
+            }
             target.Resources["Windows11Only"] = windows ? Visibility.Visible : Visibility.Collapsed;
             target.Resources["SteamOnly"] = windows ? Visibility.Collapsed : Visibility.Visible;
             target.Resources["UiEmphasisFontWeight"] = FontWeights.Normal;
@@ -88,22 +96,70 @@ namespace ReShadeInjector
                 Set(target, "UiStatusBg", "#FF1C2633");
             }
 
-            // Dropdowns stay opaque and use a compact surface, even with glass enabled.
-            Set(target, "UiPopupBg", windows ? "#FF2B2B2B" : steamDark ? "#FF202329" : "#FF23262E");
+            // Follow Playnite: derive every menu surface from the panel/accent colors of the theme
+            // Playnite is currently using (falls back to the Steam Dark look if none can be read).
+            if (follow)
+            {
+                Color fgText = Color.FromRgb(0xEE, 0xEF, 0xF1);
+                Color fgMuted = Mix(fgText, followPanel, 0.3);
+                Color card = Mix(followPanel, Colors.White, 0.04);
+                Color accentText = ContrastText(followAccent);
+                Set(target, "ReShadeBg", Mix(followPanel, Colors.Black, 0.2));
+                Set(target, "ReShadePanelBg", card);
+                Set(target, "ReShadeBorder", Mix(followPanel, Colors.White, 0.14));
+                Set(target, "ReShadeBorderHover", Mix(followPanel, Colors.White, 0.22));
+                Set(target, "ReShadeText", fgText);
+                Set(target, "ReShadeTextMuted", fgMuted);
+                Set(target, "ReShadeAccent", followAccent);
+                Set(target, "ReShadeAccentHover", Mix(followAccent, Colors.White, 0.15));
+                Set(target, "ReShadeAccentPress", Mix(followAccent, Colors.Black, 0.15));
+                Set(target, "ReShadeAccentSoft", Mix(followPanel, followAccent, 0.2));
+                Set(target, "ReShadeControlBg", Mix(followPanel, Colors.White, 0.09));
+                Set(target, "ReShadeControlHover", Mix(followPanel, Colors.White, 0.17));
+                Set(target, "UiCard", card);
+                Set(target, "UiCardHover", Mix(followPanel, Colors.White, 0.15));
+                Set(target, "UiHeaderHover", Mix(followPanel, Colors.White, 0.10));
+                Set(target, "UiExpandedHeader", Mix(followPanel, followAccent, 0.28));
+                Set(target, "ComboBorderHover", Mix(followPanel, Colors.White, 0.28));
+                Set(target, "ComboSelectedBg", Mix(card, followAccent, 0.32));
+                Set(target, "UiBorder", card);
+                Set(target, "UiBorderHover", Mix(followPanel, Colors.White, 0.20));
+                Set(target, "UiDivider", Mix(followPanel, Colors.White, 0.15));
+                Set(target, "UiAccent", followAccent);
+                Set(target, "UiButton", Mix(followPanel, Colors.White, 0.10));
+                Set(target, "UiPrimary", followAccent);
+                Set(target, "UiPrimaryText", accentText);
+                Set(target, "SwitchTrackOffBrush", Mix(followPanel, Colors.White, 0.12));
+                Set(target, "SwitchTrackBorderBrush", Color.FromArgb(0, 0, 0, 0));
+                Set(target, "SwitchTrackOnBrush", followAccent);
+                Set(target, "SwitchThumbOnBrush", accentText);
+                Set(target, "UiStatusBg", Mix(followPanel, followAccent, 0.12));
+                Set(target, "GameSwitchTrackOff", Mix(followPanel, Colors.White, 0.12));
+                Set(target, "GameSwitchTrackBorder", Mix(followPanel, Colors.White, 0.18));
+                Set(target, "GameSwitchThumbOn", accentText);
+            }
 
-            // Match the overlay's glass treatment: tinted backdrop, translucent cards,
-            // a soft diagonal sheen, and a subtle specular rim. Popups remain opaque.
+            // Dropdown/popup surfaces are always opaque, whatever the glass setting.
+            Set(target, "UiPopupBg", windows ? Color.FromRgb(0x2B, 0x2B, 0x2B) : follow ? Mix(followPanel, Colors.White, 0.04) : steamDark ? Color.FromRgb(0x20, 0x23, 0x29) : Color.FromRgb(0x23, 0x26, 0x2E));
+
+            // Glass effect (Apple-style): a softly colored backdrop, translucent cards with a diagonal sheen
+            // and a specular rim that fades out. Tuned to a middle strength: the light-to-dark transitions
+            // are kept, but the accent tint and the contrast between the light and dark ends are reduced so
+            // the menu stays close to the base theme colours. Dropdown lists keep their opaque UiPopupBg.
             if (glass)
             {
                 Color bg = windows ? Color.FromRgb(0x20, 0x20, 0x20)
+                         : follow ? Mix(followPanel, Colors.Black, 0.2)
                          : steamDark ? Color.FromRgb(0x16, 0x18, 0x1D)
                          : Color.FromRgb(0x17, 0x1D, 0x25);
-                Color glow = windows ? GetWindowsAccent() : Color.FromRgb(0x4A, 0x9E, 0xFF);
+                Color glow = windows ? GetWindowsAccent() : follow ? followAccent : Color.FromRgb(0x4A, 0x9E, 0xFF);
                 Func<byte, Color> white = alpha => Color.FromArgb(alpha, 0xFF, 0xFF, 0xFF);
 
+                // Backdrop the glass sits on: accent-tinted light in the top-left fading to a deeper base.
                 SetBrush(target, "ReShadeBg", Diagonal(
                     Stop(Mix(bg, glow, 0.14), 0.0), Stop(Mix(bg, glow, 0.05), 0.5), Stop(Mix(bg, Colors.Black, 0.10), 1.0)));
 
+                // Cards / sections: translucent with a light-to-clear sheen.
                 var card = Diagonal(Stop(white(0x24), 0.0), Stop(white(0x14), 0.5), Stop(white(0x0E), 1.0));
                 SetBrush(target, "ReShadePanelBg", card);
                 SetBrush(target, "UiCard", card);
@@ -112,12 +168,14 @@ namespace ReShadeInjector
                 SetBrush(target, "UiHeaderHover", Diagonal(Stop(white(0x2C), 0.0), Stop(white(0x1A), 1.0)));
                 SetBrush(target, "UiExpandedHeader", Diagonal(Stop(white(0x34), 0.0), Stop(white(0x22), 1.0)));
 
+                // Controls / buttons: a top-lit sheen.
                 var control = Vertical(Stop(white(0x28), 0.0), Stop(white(0x16), 1.0));
                 var controlHover = Vertical(Stop(white(0x38), 0.0), Stop(white(0x2A), 1.0));
                 SetBrush(target, "ReShadeControlBg", control);
                 SetBrush(target, "UiButton", control);
                 SetBrush(target, "ReShadeControlHover", controlHover);
 
+                // Specular rim: bright where the light hits (top-left), fading, then a faint glint bottom-right.
                 var rim = Diagonal(Stop(white(0x58), 0.0), Stop(white(0x20), 0.35), Stop(white(0x16), 0.7), Stop(white(0x3A), 1.0));
                 var rimHover = Diagonal(Stop(white(0x88), 0.0), Stop(white(0x3C), 0.4), Stop(white(0x30), 0.7), Stop(white(0x60), 1.0));
                 SetBrush(target, "ReShadeBorder", rim);
@@ -127,7 +185,9 @@ namespace ReShadeInjector
                 SetBrush(target, "ComboBorderHover", rimHover);
                 Set(target, "UiDivider", white(0x1E));
 
+                // Dropdown selection: a muted accent wash on the opaque popup instead of the flat saturated blue.
                 Color popup = windows ? Color.FromRgb(0x2B, 0x2B, 0x2B)
+                            : follow ? Mix(followPanel, Colors.White, 0.04)
                             : steamDark ? Color.FromRgb(0x20, 0x23, 0x29)
                             : Color.FromRgb(0x23, 0x26, 0x2E);
                 Set(target, "ComboSelectedBg", Mix(popup, glow, 0.24));
@@ -137,6 +197,70 @@ namespace ReShadeInjector
             // Playnite's resources and does not run while the element is unloaded.
             var watcher = watchers.GetValue(target, element => new AccentWatcher(element));
             watcher.SetEnabled(windows);
+        }
+
+        // ---- "Follow Playnite" preset: colors come from the theme Playnite is using right now ----
+        private static readonly string[] PlaynitePanelKeys =
+            { "PopupBackgroundBrush", "WindowBackgroundBrush", "ControlBackgroundBrush", "MainBackgroundBrush", "NormalBrush" };
+        private static readonly string[] PlayniteAccentKeys =
+            { "HighlightGlyphBrush", "AccentBrush", "GlyphBrush" };
+
+        private static Color? FindPlayniteColor(string[] keys)
+        {
+            try
+            {
+                var app = System.Windows.Application.Current;
+                if (app == null) return null;
+                Func<Color?> find = () =>
+                {
+                    foreach (var key in keys)
+                    {
+                        object r = app.TryFindResource(key);
+                        var brush = r as SolidColorBrush;
+                        if (brush != null) return brush.Color;
+                        if (r is Color) return (Color)r;
+                    }
+                    return null;
+                };
+                return app.Dispatcher.CheckAccess() ? find() : (Color?)app.Dispatcher.Invoke(find);
+            }
+            catch { return null; }
+        }
+
+        private static double Luminance(Color c)
+        {
+            return (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255.0;
+        }
+
+        /// <summary>Playnite's panel/background color, kept dark enough for the white text.</summary>
+        public static Color? PlaynitePanelColor()
+        {
+            Color? c = FindPlayniteColor(PlaynitePanelKeys);
+            if (!c.HasValue) return null;
+            Color v = Color.FromRgb(c.Value.R, c.Value.G, c.Value.B);
+            double l = Luminance(v);
+            if (l > 0.22)
+            {
+                double k = 0.22 / l;
+                v = Color.FromRgb((byte)(v.R * k), (byte)(v.G * k), (byte)(v.B * k));
+            }
+            return v;
+        }
+
+        /// <summary>Playnite's highlight color, brightened if it is too dark to read on the panel.</summary>
+        public static Color? PlayniteAccentColor()
+        {
+            Color? c = FindPlayniteColor(PlayniteAccentKeys);
+            if (!c.HasValue) return null;
+            Color v = Color.FromRgb(c.Value.R, c.Value.G, c.Value.B);
+            double l = Luminance(v);
+            if (l < 0.35)
+            {
+                double k = l < 0.01 ? 0 : 0.35 / l;
+                if (k == 0) return Color.FromRgb(0x4A, 0x9E, 0xFF);
+                v = Color.FromRgb((byte)Math.Min(255, v.R * k), (byte)Math.Min(255, v.G * k), (byte)Math.Min(255, v.B * k));
+            }
+            return v;
         }
 
         private sealed class AccentWatcher

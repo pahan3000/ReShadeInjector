@@ -208,14 +208,15 @@ namespace ReShadeInjector
                 string.Equals(value, "Legacy", StringComparison.OrdinalIgnoreCase) ? "Legacy" : "Modern");
         }
 
-        private string themePreset = "Steam";
+        private string themePreset = "Follow Playnite";
         /// <summary>Appearance preset for the extension's settings and panels.</summary>
         public string ThemePreset
         {
             get => themePreset;
             set => SetValue(ref themePreset,
                 string.Equals(value, "Steam Dark", StringComparison.OrdinalIgnoreCase) ? "Steam Dark" :
-                string.Equals(value, "Windows 11", StringComparison.OrdinalIgnoreCase) ? "Windows 11" : "Steam");
+                string.Equals(value, "Windows 11", StringComparison.OrdinalIgnoreCase) ? "Windows 11" :
+                string.Equals(value, "Steam", StringComparison.OrdinalIgnoreCase) ? "Steam" : "Follow Playnite");
         }
 
         private bool glassEffect;

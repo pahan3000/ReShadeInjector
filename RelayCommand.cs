@@ -45,7 +45,7 @@ namespace ReShadeInjector
             }
             catch (Exception ex)
             {
-                logger.Error(ex, "ReShade Injector: unhandled exception from a command");
+                logger.Error(ex, "ReShade Manager: unhandled exception from a command");
             }
         }
     }
@@ -72,7 +72,7 @@ namespace ReShadeInjector
         public void Execute(object parameter)
         {
             try { execute(parameter); }
-            catch (Exception ex) { logger.Error(ex, "ReShade Injector: unhandled exception from a command"); }
+            catch (Exception ex) { logger.Error(ex, "ReShade Manager: unhandled exception from a command"); }
         }
     }
 }

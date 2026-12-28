@@ -8,7 +8,7 @@ A [Playnite](https://playnite.link) extension that installs and manages [ReShade
 - Downloads and manages shader packs, add-ons and presets, with a preset editor and per-platform default presets
 - RenoDX HDR mods and library matching
 - DLSS 5 through `renodx-dlss5` or DLSS5-Feeder (the RenoDX add-on is imported by hand, not downloaded)
-- Works with OptiScaler Injector
+- Works with OptiScaler Manager
 
 Do not use ReShade in online games with anti-cheat.
 

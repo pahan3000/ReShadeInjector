@@ -723,7 +723,7 @@ namespace ReShadeInjector.ReShade
             var cfg = Inject(gameDir, reshadeFolderPath, arch, api, OptiScalerHost.HostedDllName, addonsToInject,
                 versionLabel, shadersFolderPath, texturesFolderPath, bundledIniTemplatePath, hotkeys);
 
-            // A switched-off copy (OptiScaler Injector's toggle renames to .disabled) must not linger next to the live one.
+            // A switched-off copy (OptiScaler Manager's toggle renames to .disabled) must not linger next to the live one.
             var disabled = dest + OptiScalerHost.DisabledSuffix;
             try { if (File.Exists(disabled)) File.Delete(disabled); } catch { }
 
@@ -838,7 +838,7 @@ namespace ReShadeInjector.ReShade
         }
 
         /// <summary>
-        /// When OptiScaler is gone from a game, ReShade (loaded as ReShade64.dll through OptiScaler, or moved there by the OptiScaler Injector) would
+        /// When OptiScaler is gone from a game, ReShade (loaded as ReShade64.dll through OptiScaler, or moved there by the OptiScaler Manager) would
         /// not load any more. Gives it a normal proxy DLL name back (<paramref name="proxyName"/>: the one the game had, else dxgi.dll for the default).
         /// Never replaces a file that is not ReShade. Returns a short note when something was renamed or could not be, null when nothing was needed.
         /// The caller saves the config.
@@ -856,7 +856,7 @@ namespace ReShadeInjector.ReShade
                 if (!File.Exists(hosted) || !OptiScalerHost.IsReShadeBinary(hosted)) return null;
 
                 var target = Path.Combine(gameDir, proxyName);
-                // A ReShade that was moved aside by the OptiScaler Injector: only comes back when its own name is free again.
+                // A ReShade that was moved aside by the OptiScaler Manager: only comes back when its own name is free again.
                 if (!cfg.HostedByOptiScaler && File.Exists(target)) return null;
                 if (File.Exists(target))
                 {

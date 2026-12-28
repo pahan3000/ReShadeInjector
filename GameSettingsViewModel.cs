@@ -1372,7 +1372,7 @@ namespace ReShadeInjector
                 StatusText = $"ReShade ({ReshadeConfig.InstalledVersion}) active {activeWhere}. Add-ons: {addonList}. INIs: {iniList}." +
                              (healedNote == null ? string.Empty : " " + healedNote);
 
-                // OptiScaler Injector moves an existing ReShade proxy to ReShade64.dll when it installs OptiScaler.
+                // OptiScaler Manager moves an existing ReShade proxy to ReShade64.dll when it installs OptiScaler.
                 if (!ReshadeConfig.HostedByOptiScaler && optiScaler.Present && !string.IsNullOrEmpty(ReshadeConfig.ProxyDllName))
                 {
                     var oldProxy = Path.Combine(hostDir, ReshadeConfig.ProxyDllName);

@@ -822,6 +822,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Theme preset" VerticalAlignment="Center"/>
                 <ComboBox Grid.Column="1" Width="200" HorizontalAlignment="Left" SelectedValuePath="Tag" SelectedValue="{Binding Settings.ThemePreset, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                  <ComboBoxItem Content="Follow Playnite" Tag="Follow Playnite"/>
                   <ComboBoxItem Content="Steam" Tag="Steam"/>
                   <ComboBoxItem Content="Steam Dark" Tag="Steam Dark"/>
                   <ComboBoxItem Content="Windows 11" Tag="Windows 11"/>
@@ -910,6 +911,7 @@
           </StackPanel>
         </Expander.Header>
         <StackPanel>
+            <local:PluginUpdatePanel/>
           <Border Style="{StaticResource SteamSettingsRow}">
             <StackPanel>
               <WrapPanel>

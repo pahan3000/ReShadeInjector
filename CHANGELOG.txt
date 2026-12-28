@@ -29,7 +29,7 @@ ADDED: DLSS5-Feeder route (32-bit games, games without DLSS)
   the NVIDIA runtime card has one "Import" button too (a runtime DLL or an archive); every Install / Reinstall button is blue; the Feeder card has an Install / Reinstall button; "GitHub" buttons are now "Homepage". The DLSS 5 settings tab shows the Feeder too.
 - Game panel > DLSS 5: Install and the route box only show while DLSS 5 is not installed (Remove shows once it is); the "Add-on source" button is gone.
   An installed game is brought up to date when it starts (add-on / Feeder updates, and runtime DLLs that were added to the runtime folder later).
-- When OptiScaler is removed from a game, ReShade64.dll (the ReShade that loaded through it, or that the OptiScaler Injector moved there) is renamed back to a
+- When OptiScaler is removed from a game, ReShade64.dll (the ReShade that loaded through it, or that the OptiScaler Manager moved there) is renamed back to a
   normal proxy DLL (the game's own name, else dxgi.dll / the chosen API's name) when the game starts or its panel opens. A file that is not ReShade is never replaced.
 - 32-bit games: Windows' per-app graphics preference for host64\\dlss5-feed-host64.exe is set to High performance (unless you already chose one), because the helper
   otherwise runs on DXGI's default adapter, which on a laptop is the integrated GPU ("not an NVIDIA GPU" in dlss5-feed-host.log). Remove DLSS 5 clears it again.

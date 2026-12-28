@@ -1,0 +1,26 @@
+name: Release
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and publish (only for a new version in extension.yaml)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Select-String -Path extension.yaml -Pattern '^Version:\s*(\S+)').Matches[0].Groups[1].Value
+          gh release view $version *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Host "Release $version already exists."; exit 0 }
+          .\pack.ps1 -NoPause
+          $pext = Get-ChildItem dist\*.pext | Select-Object -First 1
+          if (-not $pext) { throw "No .pext was built." }
+          gh release create $version $pext.FullName --title "ReShade Manager $version" --notes "Release $version" --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed." }
+          exit 0
