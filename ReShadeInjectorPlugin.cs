@@ -1817,7 +1817,8 @@ namespace ReShadeInjector
                 // Startup checks are quiet: only a found (or installed) update is announced, never failures or "unknown" states.
                 var summary = await RunManagedUpdatesAsync(Settings.Settings.InstallUpdatesOnLaunch, null, null, true);
                 if (Settings.Settings.NotifyOnUpdateAvailable && !string.IsNullOrWhiteSpace(summary))
-                    NotifyInfo("reshade-manager-update-check", summary);
+                    PlayniteApi.Notifications.Add(new NotificationMessage(
+                        "reshade-manager-update-check", summary, NotificationType.Info, OpenUpdatesSection));
             }));
         }
 
@@ -2097,6 +2098,25 @@ namespace ReShadeInjector
             }), System.Windows.Threading.DispatcherPriority.Background);
         }
 
+        private ReShadeInjectorSettingsView openSettingsView;
+        private bool showUpdatesOnOpen;
+
+        /// <summary>Click action of the update notifications: global settings with the Updates section open.</summary>
+        private void OpenUpdatesSection()
+        {
+            Application.Current?.Dispatcher?.BeginInvoke(new Action(() =>
+            {
+                if (openSettingsWindow?.IsVisible == true && openSettingsView != null)
+                {
+                    openSettingsView.ShowUpdates();
+                    openSettingsWindow.Activate();
+                    return;
+                }
+                showUpdatesOnOpen = true;
+                OpenGlobalSettingsWindow();
+            }));
+        }
+
         public void OpenGlobalSettingsWindow()
         {
             if (openSettingsWindow != null)
@@ -2152,6 +2172,8 @@ namespace ReShadeInjector
             DockPanel.SetDock(buttons, Dock.Bottom);
             dock.Children.Add(buttons);
             var settingsView = new ReShadeInjectorSettingsView { DataContext = Settings };
+            openSettingsView = settingsView;
+            if (showUpdatesOnOpen) { showUpdatesOnOpen = false; settingsView.ShowUpdates(); }
             var buttonStyle = settingsView.TryFindResource("GlobalSettingsButton") as Style;
             if (buttonStyle != null)
             {

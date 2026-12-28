@@ -17,6 +17,16 @@ namespace ReShadeInjector
     {
         public const string ReshadeDownloadUrl = "https://reshade.me/";
 
+        /// <summary>Opens the Updates section (used when an update notification is clicked).</summary>
+        public void ShowUpdates()
+        {
+            Dispatcher.BeginInvoke(new System.Action(() =>
+            {
+                UpdatesSection.IsExpanded = true;
+                UpdatesSection.BringIntoView();
+            }), System.Windows.Threading.DispatcherPriority.ContextIdle);
+        }
+
         public ReShadeInjectorSettingsView()
         {
             InitializeComponent();

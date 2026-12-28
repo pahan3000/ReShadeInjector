@@ -903,7 +903,7 @@
         </StackPanel>
       </Expander>
       <!-- Updates -->
-      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+      <Expander x:Name="UpdatesSection" Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
         <Expander.Header>
           <StackPanel Orientation="Horizontal">
             <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource UpdateIconGeometry}"/>
