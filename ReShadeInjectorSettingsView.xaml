@@ -338,7 +338,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
-                  <TextBlock Text="Auto inject into games" VerticalAlignment="Center" ToolTip="Automatically inject ReShade into newly installed games."/>
+                  <TextBlock Text="Auto inject into games" VerticalAlignment="Center" ToolTip="Automatically inject ReShade into all installed games and newly added ones."/>
                   <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.AutoInjectOnInstall, Mode=TwoWay}"/>
                 </Grid>
               </StackPanel>
@@ -917,7 +917,6 @@
               <WrapPanel>
                 <Button Command="{Binding CheckManagedUpdatesCommand}" Margin="0,0,8,0" MinWidth="166" MinHeight="34" Padding="10,5" ToolTip="Check for available ReShade updates.">
                   <StackPanel Orientation="Horizontal">
-                    <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource SearchIconGeometry}" Width="18" Height="18" Margin="0,0,8,0"/>
                     <TextBlock Text="Check for updates" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Button>

@@ -63,6 +63,8 @@
     <Geometry x:Key="ShieldIconGeometry">M12,2 L21,6 L20,14 Q18,20 12,22 Q6,20 4,14 L3,6 Z</Geometry>
     <Geometry x:Key="PuzzleIconGeometry">M3,4 L9,4 C8,1 13,1 13,4 L20,4 L20,10 C23,9 23,14 20,14 L20,20 L14,20 C15,23 10,23 10,20 L3,20 L3,14 C6,15 6,10 3,10 Z</Geometry>
     <Geometry x:Key="FileIconGeometry">M5,2 L15,2 L20,7 L20,22 L5,22 Z M15,2 L15,7 L20,7 M8,12 L17,12 M8,16 L17,16</Geometry>
+    <Geometry x:Key="SunIconGeometry">M12,7 A5,5 0 1 0 12,17 A5,5 0 1 0 12,7 M12,1 L12,3 M12,21 L12,23 M1,12 L3,12 M21,12 L23,12 M4,4 L6,6 M18,18 L20,20 M4,20 L6,18 M18,6 L20,4</Geometry>
+    <Geometry x:Key="SparkleIconGeometry">M10,3 L12,10 L19,12 L12,14 L10,21 L8,14 L1,12 L8,10 Z M19,2 L19,8 M16,5 L22,5</Geometry>
     <Geometry x:Key="SearchIconGeometry">M10,3 A7,7 0 1 0 10,17 A7,7 0 1 0 10,3 M15,15 L21,21</Geometry>
     <Geometry x:Key="ControllerIconGeometry">M6,8 L18,8 Q21,8 22,12 L23,17 Q23,20 20,20 L16,17 L8,17 L4,20 Q1,20 1,17 L2,12 Q3,8 6,8 Z M6,11 L6,15 M4,13 L8,13 M17,12 L17,12 M20,14 L20,14</Geometry>
     <Geometry x:Key="BellIconGeometry">M5,17 L7,14 L7,10 A5,5 0 0 1 17,10 L17,14 L19,17 Z M10,20 Q12,22 14,20</Geometry>

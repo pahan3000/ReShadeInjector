@@ -1790,6 +1790,7 @@ namespace ReShadeInjector
             PlayniteApi.Database.Games.ItemCollectionChanged += Games_ItemCollectionChanged;
             PlayniteApi.Database.Games.ItemUpdated += Games_ItemUpdated;
             try { InputManager.Current.PreProcessInput += OnPreProcessInput; } catch (Exception ex) { logger.Warn(ex, "ReShade Manager: could not register Playnite shortcut"); }
+            InjectInstalledGames();
 
             // Keep the RenoDX game list fresh in the background so matching works instantly and offline later.
             if (Settings.Settings.AutoRenoDx)
@@ -2041,24 +2042,59 @@ namespace ReShadeInjector
                     await Task.Delay(30000).ConfigureAwait(false);
                     var current = PlayniteApi.Database.Games.Get(game.Id);
                     if (current == null) return;
-                    var operation = Application.Current.Dispatcher.InvokeAsync(async () =>
-                    {
-                        try
-                        {
-                            if (!Settings.Settings.AutoInjectOnInstall || !HasUsableReshadeBuild()) return;
-                            var existing = ConfigStore.Load(current.Id);
-                            if (existing?.Enabled == true) return;
-                            var vm = new GameSettingsViewModel(this, current);
-                            vm.Detect();
-                            await vm.AutoInjectAsync();
-                        }
-                        catch (Exception ex) { logger.Warn(ex, "ReShade Manager: auto-inject failed for " + current.Name); }
-                    });
+                    var operation = Application.Current.Dispatcher.InvokeAsync(() => TryAutoInjectAsync(current));
                     await operation.Task.Unwrap();
                 }
                 catch (Exception ex) { logger.Warn(ex, "ReShade Manager: automatic injection scheduling failed"); }
                 finally { autoInjectPending.TryRemove(game.Id, out _); }
             });
+        }
+
+        private async Task TryAutoInjectAsync(Game game)
+        {
+            try
+            {
+                if (!Settings.Settings.AutoInjectOnInstall || !HasUsableReshadeBuild()) return;
+                var existing = ConfigStore.Load(game.Id);
+                // InstalledVersion stays after Remove, so a game the user removed ReShade from is left alone.
+                if (existing != null && (existing.Enabled || existing.DoNotUseReShadeForThisGame ||
+                                         !string.IsNullOrEmpty(existing.InstalledVersion))) return;
+                var skipReason = OnlineGameGuard.SkipReason(game, game.InstallDirectory);
+                if (skipReason != null)
+                {
+                    logger.Info($"ReShade Manager: auto-inject skipped for '{game.Name}' — {skipReason}.");
+                    return;
+                }
+                var vm = new GameSettingsViewModel(this, game);
+                vm.Detect();
+                await vm.AutoInjectAsync();
+            }
+            catch (Exception ex) { logger.Warn(ex, "ReShade Manager: auto-inject failed for " + game.Name); }
+        }
+
+        /// <summary>Injects games that were already installed, one at a time. Emulated games are left to the user.</summary>
+        private void InjectInstalledGames()
+        {
+            Application.Current?.Dispatcher?.BeginInvoke(new Action(async () =>
+            {
+                try
+                {
+                    // Give OptiScaler Manager time to go first, so ReShade can load through it.
+                    await Task.Delay(90000);
+                    foreach (var game in PlayniteApi.Database.Games.ToList())
+                    {
+                        if (!Settings.Settings.AutoInjectOnInstall) return;
+                        if (!game.IsInstalled || string.IsNullOrWhiteSpace(game.InstallDirectory) ||
+                            !System.IO.Directory.Exists(game.InstallDirectory)) continue;
+                        if (game.GameActions?.Any(a => a.Type == GameActionType.Emulator) == true) continue;
+                        if (!autoInjectPending.TryAdd(game.Id, 0)) continue;
+                        try { await TryAutoInjectAsync(game); }
+                        finally { autoInjectPending.TryRemove(game.Id, out _); }
+                        await Task.Delay(1000);
+                    }
+                }
+                catch (Exception ex) { logger.Warn(ex, "ReShade Manager: injecting installed games failed"); }
+            }), System.Windows.Threading.DispatcherPriority.Background);
         }
 
         public void OpenGlobalSettingsWindow()
