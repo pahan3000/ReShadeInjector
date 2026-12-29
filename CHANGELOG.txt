@@ -1,3 +1,7 @@
+Version 1.0.2 - REST download fix
+
+- Installing and updating REST (ReShade Effect Shader Toggler) works again. The project renamed its release file.
+
 Version 1.0.1 - Safer auto-inject
 
 - Auto-inject (if turned on) now also covers games that are already installed, not only new ones. Emulated games are left alone.

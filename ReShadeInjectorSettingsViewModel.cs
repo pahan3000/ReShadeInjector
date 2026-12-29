@@ -311,7 +311,7 @@ namespace ReShadeInjector
             "LumeniteFX", "https://github.com/umar-afzaal/LumeniteFX");
 
         public ICommand InstallRestAddonCommand => CreateAddonPackageCommand(
-            "REST", "https://github.com/Pav-Osmolski/ReshadeEffectShaderToggler", @"^release\.zip$");
+            "REST", "https://github.com/Pav-Osmolski/ReshadeEffectShaderToggler", @"^REST-Enhanced-Modern-v[\d.]+\.zip$");
         public ICommand InstallShaderTogglerCommand => CreateAddonPackageCommand(
             "ShaderToggler", "https://github.com/FransBouma/ShaderToggler", @"^ShaderToggler_v\d+\.zip$");
 

@@ -448,7 +448,7 @@ namespace ReShadeInjector
             new ManagedPackage { Name = "ZenteonFX", RepositoryUrl = "https://github.com/Zenteon/ZenteonFX" },
             new ManagedPackage { Name = "LumeniteFX", RepositoryUrl = "https://github.com/umar-afzaal/LumeniteFX" },
             new ManagedPackage { Name = "CRT-Royale", RepositoryUrl = "https://github.com/akgunter/crt-royale-reshade" },
-            new ManagedPackage { Name = "REST", RepositoryUrl = "https://github.com/Pav-Osmolski/ReshadeEffectShaderToggler", AssetPattern = @"^release\.zip$" },
+            new ManagedPackage { Name = "REST", RepositoryUrl = "https://github.com/Pav-Osmolski/ReshadeEffectShaderToggler", AssetPattern = @"^REST-Enhanced-Modern-v[\d.]+\.zip$" },
             new ManagedPackage { Name = "ShaderToggler", RepositoryUrl = "https://github.com/FransBouma/ShaderToggler", AssetPattern = @"^ShaderToggler_v\d+\.zip$" },
         };
 
