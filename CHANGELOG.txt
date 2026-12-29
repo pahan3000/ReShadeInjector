@@ -1,3 +1,12 @@
+Version 1.0.1 - Safer auto-inject
+
+- Auto-inject (if turned on) now also covers games that are already installed, not only new ones. Emulated games are left alone.
+- Auto-inject skips online games and games with anti-cheat.
+- Auto-inject leaves alone games you removed ReShade from or marked not to use it.
+- Clicking an update notification opens the Updates section.
+- New icons in the game panel, and some button icons removed.
+- Update checks use the new ReShadeManager repository address.
+
 Version 1.2.7 - DLSS 5 through renodx-dlss5
 
 CHANGE: DLSS 5 now uses the RenoDX renodx-dlss5.addon64 Neural Rendering add-on. The DLSS5 ReShade AIO method of 1.2.6 is removed.

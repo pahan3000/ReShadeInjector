@@ -21,6 +21,10 @@ jobs:
           .\pack.ps1 -NoPause
           $pext = Get-ChildItem dist\*.pext | Select-Object -First 1
           if (-not $pext) { throw "No .pext was built." }
-          gh release create $version $pext.FullName --title "ReShade Manager $version" --notes "Release $version" --target $env:GITHUB_SHA
+          $log = Get-Content CHANGELOG.txt -Raw -Encoding UTF8
+          $m = [regex]::Match($log, "(?ms)^Version $([regex]::Escape($version))\b.*?(?=^Version |\z)")
+          $notes = if ($m.Success) { $m.Value.Trim() } else { "Release $version" }
+          Set-Content notes.md $notes -Encoding UTF8
+          gh release create $version $pext.FullName --title "ReShade Manager $version" --notes-file notes.md --target $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed." }
           exit 0
