@@ -1,3 +1,7 @@
+Version 1.0.3 - GTX 16 ray tracing
+
+- Games with Playnite Overlay's GTX 16 ray tracing on are treated like DXVK games: ReShade is installed for Vulkan.
+
 Version 1.0.2 - REST download fix
 
 - Installing and updating REST (ReShade Effect Shader Toggler) works again. The project renamed its release file.

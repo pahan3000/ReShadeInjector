@@ -63,9 +63,42 @@ namespace ReShadeInjector.ReShade
             if (string.IsNullOrEmpty(gameDir) || !Directory.Exists(gameDir))
                 return false;
 
+            // GTX 16 ray tracing runs the game on Vulkan too, so it is treated the same as DXVK.
+            if (IsRtLayerPresent(gameDir))
+                return true;
+
             return GetModuleProductName(Path.Combine(gameDir, "d3d9.dll")) == "DXVK"
                 || GetModuleProductName(Path.Combine(gameDir, "dxgi.dll")) == "DXVK"
                 || GetModuleProductName(Path.Combine(gameDir, "d3d11.dll")) == "DXVK";
+        }
+
+        /// <summary>True when Playnite Overlay has put its GTX 16 ray tracing files in the folder.</summary>
+        public static bool IsRtLayerPresent(string gameDir) =>
+            !string.IsNullOrEmpty(gameDir) &&
+            (File.Exists(Path.Combine(gameDir, "dxgi.dll.gtx16_ours")) ||
+             File.Exists(Path.Combine(gameDir, "d3d12.dll.gtx16_ours")));
+
+        /// <summary>
+        /// The ray tracing setup keeps the game's own files as *.gtx16_backup and puts them back when it is switched off.
+        /// An old ReShade kept that way would return next to the Vulkan layer, so it is deleted.
+        /// </summary>
+        public static void DropStashedReShade(string gameDir)
+        {
+            if (!IsRtLayerPresent(gameDir)) return;
+            foreach (var name in new[] { "dxgi.dll", "d3d12.dll", "d3d11.dll", "winmm.dll", "version.dll" })
+            {
+                var file = Path.Combine(gameDir, name);
+                var backup = file + ".gtx16_backup";
+                try
+                {
+                    if (!OptiScalerHost.IsReShadeBinary(backup)) continue;
+                    // Without its backup, the ray tracing file must be marked as added or it would never be removed.
+                    if (File.Exists(file)) File.WriteAllText(file + ".gtx16_added", "added by Playnite Overlay");
+                    File.Delete(backup);
+                }
+                catch (IOException) { /* the game is running: leave it */ }
+                catch (UnauthorizedAccessException) { }
+            }
         }
 
         private static string GetModuleProductName(string path)
@@ -202,7 +235,9 @@ namespace ReShadeInjector.ReShade
             script.AppendLine($"New-Item -Path {PsQuote(implicitRegKey)} -Force | Out-Null");
             script.AppendLine($"New-ItemProperty -Path {PsQuote(implicitRegKey)} -Name {PsQuote(destOverrideJson)} -PropertyType DWord -Value 0 -Force | Out-Null");
 
-            return RunElevated(script.ToString(), out error);
+            if (!RunElevated(script.ToString(), out error)) return false;
+            DropStashedReShade(Path.GetDirectoryName(targetExePath));
+            return true;
         }
 
         /// <summary>

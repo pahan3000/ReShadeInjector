@@ -83,7 +83,9 @@ namespace ReShadeInjector.ReShade
             var gameDir = string.IsNullOrWhiteSpace(exePath) ? null : Path.GetDirectoryName(exePath);
             if (ReshadeVulkanLayerService.IsDxvkPresent(gameDir))
             {
-                LastDetectionReason = "DXVK is in the game folder";
+                LastDetectionReason = ReshadeVulkanLayerService.IsRtLayerPresent(gameDir)
+                    ? "GTX 16 ray tracing runs this game on Vulkan"
+                    : "DXVK is in the game folder";
                 return ReshadeApiVersion.Vulkan;
             }
 
