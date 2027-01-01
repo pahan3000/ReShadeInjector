@@ -64,8 +64,9 @@ namespace ReShadeInjector.ReShade
                 return false;
 
             // GTX 16 ray tracing runs the game on Vulkan too, so it is treated the same as DXVK.
+            // With OptiScaler in the folder, ReShade is loaded by OptiScaler (Direct3D 12) instead.
             if (IsRtLayerPresent(gameDir))
-                return true;
+                return !OptiScalerHost.Detect(gameDir).Present;
 
             return GetModuleProductName(Path.Combine(gameDir, "d3d9.dll")) == "DXVK"
                 || GetModuleProductName(Path.Combine(gameDir, "dxgi.dll")) == "DXVK"

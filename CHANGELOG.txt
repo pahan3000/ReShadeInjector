@@ -1,3 +1,7 @@
+Version 1.0.4 - OptiScaler with GTX 16 ray tracing
+
+- Games with ray tracing on that also have OptiScaler now get ReShade through OptiScaler, not as a Vulkan layer.
+
 Version 1.0.3 - GTX 16 ray tracing
 
 - Games with Playnite Overlay's GTX 16 ray tracing on are treated like DXVK games: ReShade is installed for Vulkan.
